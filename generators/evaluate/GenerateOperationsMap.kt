@@ -91,6 +91,14 @@ private fun getOperationMaps(): Pair<ArrayList<Operation>, ArrayList<Operation>>
 
     unaryOperationsMap.add(
         Operation(
+            className = null,
+            name = "Char",
+            parameterTypes = listOf("Int"),
+            isFunction = true
+        )
+    )
+    unaryOperationsMap.add(
+        Operation(
             className = "Char",
             name = "code",
             parameterTypes = listOf("Char"),
