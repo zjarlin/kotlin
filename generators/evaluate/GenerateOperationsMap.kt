@@ -98,7 +98,7 @@ private fun getOperationMaps(): Pair<ArrayList<Operation>, ArrayList<Operation>>
         )
     )
 
-    for (name in listOf("trimIndent", "trimMargin")) {
+    for (name in listOf("trim", "trimEnd", "trimIndent", "trimMargin", "trimStart")) {
         unaryOperationsMap.add(Operation(className = "String", name = name, parameterTypes = listOf("String")))
     }
     binaryOperationsMap.add(Operation(className = "String", name = "trimMargin", parameterTypes = listOf("String", "String")))
