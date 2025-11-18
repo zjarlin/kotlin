@@ -1,6 +1,7 @@
 // RUN_PIPELINE_TILL: FRONTEND
 // WITH_STDLIB
 // ISSUE: KT-49401
+// LATEST_LV_DIFFERENCE
 
 @JvmName("create1Value")
 fun create1(code: () -> String): String = ""
