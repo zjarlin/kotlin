@@ -11,6 +11,7 @@ plugins {
     id("asm-deprecating-transformer")
     id("project-tests-convention")
     `java-test-fixtures`
+    alias(libs.plugins.kotlinx.kover)
 }
 
 repositories {
@@ -708,4 +709,13 @@ kotlin {
     target.compilations.getByName("common").configurations.pluginConfiguration.dependencies.add(
         dependencies.create("org.jetbrains.kotlin:kotlin-serialization-compiler-plugin-embeddable:${libs.versions.kotlin.`for`.gradle.plugins.compilation.get()}")
     )
+}
+
+val koverEnabled = project.properties.getOrDefault("kover.enabled", false).toString().toBoolean()
+kover {
+    currentProject {
+        instrumentation {
+            disabledForAll = !koverEnabled
+        }
+    }
 }
