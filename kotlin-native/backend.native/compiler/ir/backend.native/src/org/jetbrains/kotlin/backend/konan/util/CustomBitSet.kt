@@ -5,6 +5,9 @@
 
 package org.jetbrains.kotlin.backend.konan.util
 
+import it.unimi.dsi.fastutil.ints.IntArraySet
+import it.unimi.dsi.fastutil.ints.IntSet
+
 /**
  * Provides some bulk operations needed for devirtualization
  */
@@ -12,13 +15,23 @@ internal class CustomBitSet private constructor(size: Int, data: LongArray) {
     var size = size
         private set
     private var data = data
+    private var lazy: IntSet? = IntArraySet()
 
     constructor() : this(0, EMPTY)
 
-    constructor(nodesCount: Int) : this(0, LongArray((nodesCount shr 6) + 1))
+    constructor(nodesCount: Int) : this(0, LongArray((nodesCount shr 6) + 1)) {
+        lazy = null
+    }
+
+    fun buildFromLazy() {
+        val lazy = lazy ?: return
+        this.lazy = null
+        if (lazy.isNotEmpty()) ensureCapacity(lazy.max() ushr 6)
+        lazy.forEach(::set)
+    }
 
     private fun ensureCapacity(index: Int) {
-        if (data.size <= index) {
+        if (lazy == null && data.size <= index) {
             val oldData = data
             data = LongArray((oldData.size * 2).coerceAtLeast(index + 1))
             oldData.copyInto(data)
@@ -27,6 +40,12 @@ internal class CustomBitSet private constructor(size: Int, data: LongArray) {
     }
 
     fun set(bitIndex: Int) {
+        lazy?.let { lazy ->
+            size = size.coerceAtLeast(bitIndex.ushr(6) + 1)
+            lazy.add(bitIndex)
+            if (lazy.size < 8) return
+            buildFromLazy()
+        }
         val index = bitIndex shr 6
         val offset = bitIndex and 0x3f
         ensureCapacity(index)
@@ -34,6 +53,10 @@ internal class CustomBitSet private constructor(size: Int, data: LongArray) {
     }
 
     fun clear(bitIndex: Int) {
+        lazy?.let { lazy ->
+            lazy.remove(bitIndex)
+            return
+        }
         val index = bitIndex shr 6
         val offset = bitIndex and 0x3f
         ensureCapacity(index)
@@ -41,6 +64,9 @@ internal class CustomBitSet private constructor(size: Int, data: LongArray) {
     }
 
     operator fun get(bitIndex: Int): Boolean {
+        lazy?.let { lazy ->
+            return bitIndex in lazy
+        }
         val index = bitIndex shr 6
         val offset = bitIndex and 0x3f
         return index < size && (data[index] and (1L shl offset)) != 0L
@@ -55,6 +81,9 @@ internal class CustomBitSet private constructor(size: Int, data: LongArray) {
     }
 
     fun cardinality(): Int {
+        lazy?.let { lazy ->
+            return lazy.size
+        }
         var cardinality = 0
         for (i in 0 until size) {
             cardinality += data[i].countOneBits()
@@ -63,6 +92,10 @@ internal class CustomBitSet private constructor(size: Int, data: LongArray) {
     }
 
     inline fun forEachBit(block: (Int) -> Unit) {
+        lazy?.let { lazy ->
+            lazy.forEach(block)
+            return
+        }
         for (index in 0 until size) {
             var d = data[index]
             val idx = index shl 6
@@ -75,16 +108,25 @@ internal class CustomBitSet private constructor(size: Int, data: LongArray) {
     }
 
     inline fun forEachWord(block: (Long) -> Unit) {
+        buildFromLazy()
         for (i in 0..<size)
             block(data[i])
     }
 
     fun clear() {
+        lazy?.let { lazy ->
+            lazy.clear()
+            return
+        }
         data.fill(0L)
         size = 0
     }
 
     fun or(another: CustomBitSet) {
+        if (lazy != null || another.lazy != null) {
+            another.forEachBit { set(it) }
+            return
+        }
         val adata = another.data
         val asize = another.size
         ensureCapacity(asize - 1)
@@ -94,6 +136,14 @@ internal class CustomBitSet private constructor(size: Int, data: LongArray) {
     }
 
     fun orWithFilterHasChanged(another: CustomBitSet): Boolean {
+        if (lazy != null || another.lazy != null) {
+            var changed = false
+            another.forEachBit {
+                changed = changed or !get(it)
+                set(it)
+            }
+            return changed
+        }
         val adata = another.data
         val asize = another.size
         ensureCapacity(asize - 1)
@@ -109,6 +159,26 @@ internal class CustomBitSet private constructor(size: Int, data: LongArray) {
 
 
     fun orWithFilterHasChanged(another: CustomBitSet, filter: CustomBitSet): Boolean {
+        if (lazy != null || another.lazy != null) {
+            var changed = false
+            another.forEachBit {
+                if (filter[it]) {
+                    changed = changed or !get(it)
+                    set(it)
+                }
+            }
+            return changed
+        }
+        filter.lazy?.let { lazy ->
+            var changed = false
+            lazy.forEach { bit ->
+                if (!this[bit] && another[bit]) {
+                    changed = true
+                    set(bit)
+                }
+            }
+            return changed
+        }
         val fdata = filter.data
         val fsize = filter.size
         val adata = another.data
@@ -128,6 +198,15 @@ internal class CustomBitSet private constructor(size: Int, data: LongArray) {
     }
 
     fun and(another: CustomBitSet) {
+        lazy?.let { lazy ->
+            lazy.retainAll { another[it] }
+            return
+        }
+        if (another.lazy != null) {
+            forEachBit {
+                if (!another[it]) clear(it)
+            }
+        }
         val adata = another.data
         val asize = another.size
         ensureCapacity(asize - 1)
@@ -140,6 +219,15 @@ internal class CustomBitSet private constructor(size: Int, data: LongArray) {
     }
 
     fun andNot(another: CustomBitSet) {
+        lazy?.let { lazy ->
+            lazy.retainAll { !another[it] }
+            return
+        }
+        if (another.lazy != null) {
+            forEachBit {
+                if (!another[it]) clear(it)
+            }
+        }
         val adata = another.data
         val asize = another.size
         ensureCapacity(asize - 1)
@@ -149,6 +237,12 @@ internal class CustomBitSet private constructor(size: Int, data: LongArray) {
     }
 
     fun intersects(another: CustomBitSet): Boolean {
+        lazy?.let { lazy ->
+            return lazy.any { another[it] }
+        }
+        another.lazy?.let { lazy ->
+            return lazy.any { this[it] }
+        }
         val adata = another.data
         val minSize = kotlin.math.min(size, another.size)
         for (i in 0..<minSize) {
@@ -159,6 +253,15 @@ internal class CustomBitSet private constructor(size: Int, data: LongArray) {
     }
 
     operator fun contains(another: CustomBitSet): Boolean {
+        lazy?.let { lazy ->
+            another.forEachBit {
+                if (it !in lazy) return false
+            }
+            return lazy.size >= another.cardinality()
+        }
+        another.lazy?.let { lazy ->
+            return lazy.all { this[it] }
+        }
         // Check if [another] is a subset of [this]
         val adata = another.data
         val asize = another.size
@@ -175,11 +278,18 @@ internal class CustomBitSet private constructor(size: Int, data: LongArray) {
     }
 
     fun copy(): CustomBitSet {
+        lazy?.let { lazy ->
+            val res = CustomBitSet()
+            res.size = this.size
+            res.lazy!!.addAll(lazy)
+            return res
+        }
         return CustomBitSet(size, data.copyOf())
     }
 
     val isEmpty
         get(): Boolean {
+            lazy?.let { return it.isEmpty() }
             for (i in 0 until size) {
                 if (data[i] != 0L) return false
             }
@@ -194,6 +304,13 @@ internal class CustomBitSet private constructor(size: Int, data: LongArray) {
     override fun equals(other: Any?): Boolean {
         if (other !is CustomBitSet) return false
         if (size != other.size) return false
+        if (lazy != null || other.lazy != null) {
+            if (cardinality() != other.cardinality()) return false
+            forEachBit {
+                if (!other[it]) return false
+            }
+            return true
+        }
 
         for (i in 0 until size) {
             if (data[i] != other.data[i]) return false
@@ -204,6 +321,23 @@ internal class CustomBitSet private constructor(size: Int, data: LongArray) {
 
     fun hashCodeLong(): Long {
         var h = 1234L
+        lazy?.let { lazy ->
+            val bits = lazy.toIntArray()
+            bits.sort()
+            var currentIdx = -1
+            var currentWord = 0L
+            for (bit in bits) {
+                val idx = bit ushr 6
+                if (idx != currentIdx) {
+                    if (currentIdx != -1) h = h xor (currentWord * (currentIdx + 1))
+                    currentIdx = idx
+                    currentWord = 0L
+                }
+                currentWord = currentWord or (1L shl (bit and 63))
+            }
+            if (currentIdx != -1) h = h xor (currentWord * (currentIdx + 1))
+            return h
+        }
 
         for (i in size - 1 downTo 0) {
             h = h xor (data[i] * (i + 1))
