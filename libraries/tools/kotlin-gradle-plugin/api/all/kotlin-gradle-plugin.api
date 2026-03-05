@@ -3517,7 +3517,6 @@ public final class org/jetbrains/kotlin/gradle/targets/js/nodejs/NodeJsRootPlugi
 
 public abstract class org/jetbrains/kotlin/gradle/targets/js/nodejs/NodeJsSetupTask : org/jetbrains/kotlin/gradle/targets/js/AbstractSetupTask {
 	public static final field Companion Lorg/jetbrains/kotlin/gradle/targets/js/nodejs/NodeJsSetupTask$Companion;
-	public static final field NAME Ljava/lang/String;
 	public fun <init> (Lorg/jetbrains/kotlin/gradle/targets/web/nodejs/BaseNodeJsEnvSpec;)V
 	public fun extract (Ljava/io/File;)V
 	protected fun getArtifactModule ()Ljava/lang/String;
@@ -3681,9 +3680,6 @@ public abstract class org/jetbrains/kotlin/gradle/targets/js/npm/LockCopyTask : 
 	public static final field Companion Lorg/jetbrains/kotlin/gradle/targets/js/npm/LockCopyTask$Companion;
 	public static final field KOTLIN_JS_STORE Ljava/lang/String;
 	public static final field PACKAGE_LOCK Ljava/lang/String;
-	public static final field RESTORE_PACKAGE_LOCK_NAME Ljava/lang/String;
-	public static final field STORE_PACKAGE_LOCK_NAME Ljava/lang/String;
-	public static final field UPGRADE_PACKAGE_LOCK Ljava/lang/String;
 	public static final field YARN_LOCK Ljava/lang/String;
 	public fun <init> ()V
 	public fun copy ()V
@@ -4378,7 +4374,6 @@ public final class org/jetbrains/kotlin/gradle/targets/js/npm/tasks/KotlinNpmCac
 
 public abstract class org/jetbrains/kotlin/gradle/targets/js/npm/tasks/KotlinNpmInstallTask : org/gradle/api/DefaultTask, org/jetbrains/kotlin/gradle/targets/js/npm/NodeJsEnvironmentTask, org/jetbrains/kotlin/gradle/targets/js/npm/PackageJsonFilesTask, org/jetbrains/kotlin/gradle/targets/js/npm/UsesKotlinNpmResolutionManager {
 	public static final field Companion Lorg/jetbrains/kotlin/gradle/targets/js/npm/tasks/KotlinNpmInstallTask$Companion;
-	public static final field NAME Ljava/lang/String;
 	public fun <init> ()V
 	public abstract fun getAdditionalFiles ()Lorg/gradle/api/file/ConfigurableFileCollection;
 	public final fun getArgs ()Ljava/util/List;
@@ -5115,9 +5110,6 @@ public abstract class org/jetbrains/kotlin/gradle/targets/js/yarn/YarnLockUpgrad
 
 public class org/jetbrains/kotlin/gradle/targets/js/yarn/YarnPlugin : org/jetbrains/kotlin/gradle/targets/web/yarn/CommonYarnPlugin {
 	public static final field Companion Lorg/jetbrains/kotlin/gradle/targets/js/yarn/YarnPlugin$Companion;
-	public static final field RESTORE_YARN_LOCK_NAME Ljava/lang/String;
-	public static final field STORE_YARN_LOCK_NAME Ljava/lang/String;
-	public static final field UPGRADE_YARN_LOCK Ljava/lang/String;
 	public fun <init> ()V
 	public synthetic fun apply (Ljava/lang/Object;)V
 	public fun apply (Lorg/gradle/api/Project;)V
@@ -5170,7 +5162,6 @@ public final class org/jetbrains/kotlin/gradle/targets/js/yarn/YarnRootExtension
 
 public abstract class org/jetbrains/kotlin/gradle/targets/js/yarn/YarnSetupTask : org/jetbrains/kotlin/gradle/targets/js/AbstractSetupTask {
 	public static final field Companion Lorg/jetbrains/kotlin/gradle/targets/js/yarn/YarnSetupTask$Companion;
-	public static final field NAME Ljava/lang/String;
 	public fun <init> (Lorg/jetbrains/kotlin/gradle/targets/web/yarn/BaseYarnRootEnvSpec;)V
 	public fun extract (Ljava/io/File;)V
 	protected fun getArtifactModule ()Ljava/lang/String;
