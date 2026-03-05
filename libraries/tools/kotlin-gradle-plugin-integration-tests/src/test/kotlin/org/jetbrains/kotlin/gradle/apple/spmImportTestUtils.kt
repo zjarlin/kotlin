@@ -9,53 +9,220 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.swiftimport.GenerateSyntheticLinkageImportProject
+import org.jetbrains.kotlin.gradle.testbase.TestProject
+import org.jetbrains.kotlin.gradle.testbase.build
+import org.jetbrains.kotlin.gradle.uklibs.dumpKlibMetadataSignatures
 import org.jetbrains.kotlin.gradle.util.runProcess
 import java.io.File
 import java.nio.file.Path
 import kotlin.io.path.createDirectories
+import kotlin.io.path.isDirectory
+import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.writeText
 
 @Suppress("INVISIBLE_REFERENCE")
-const val SYNTHETIC_IMPORT_TARGET_MAGIC_NAME =
-    GenerateSyntheticLinkageImportProject.Companion.SYNTHETIC_IMPORT_TARGET_MAGIC_NAME
+const val SYNTHETIC_IMPORT_TARGET_MAGIC_NAME = GenerateSyntheticLinkageImportProject.Companion.SYNTHETIC_IMPORT_TARGET_MAGIC_NAME
+
+// region Local Swift Package Creation Utilities
+
+enum class SwiftPackageSourceLanguage {
+    SWIFT_WITH_OBJC,
+    OBJC,
+    CXX,
+    SWIFT,
+}
 
 fun createLocalSwiftPackage(
     localPackageDir: Path,
     packageName: String = "LocalSwiftPackage",
-    productName: String = packageName,
-    targetName: String = productName,
+    sourceLanguage: SwiftPackageSourceLanguage = SwiftPackageSourceLanguage.SWIFT_WITH_OBJC,
 ) {
-    localPackageDir.resolve("Sources/$targetName").createDirectories()
-    localPackageDir.resolve("Package.swift").writeText(
-        """
-                // swift-tools-version: 5.9
-                import PackageDescription
+    localPackageDir.createDirectories()
+    val sourcesDir = localPackageDir.resolve("Sources/$packageName")
+    sourcesDir.createDirectories()
+    writePackageManifest(localPackageDir, packageName, ".target(name: \"$packageName\"),")
+    writeLocalPackageSources(sourcesDir, packageName, sourceLanguage)
+}
 
-                let package = Package(
-                    name: "$packageName",
-                    platforms: [.iOS(.v15)],
-                    products: [
-                        .library(name: "$productName", targets: ["$targetName"]),
-                    ],
-                    targets: [
-                        .target(name: "$targetName"),
-                    ]
-                )
-            """.trimIndent()
+fun createLocalSwiftPackageWithResources(
+    localPackageDir: Path,
+    packageName: String = "LocalSwiftPackage",
+    resourceFileName: String = "greeting.txt",
+    resourceContent: String = "Hello from SPM resource",
+) {
+    localPackageDir.createDirectories()
+    val sourcesDir = localPackageDir.resolve("Sources/$packageName")
+    sourcesDir.createDirectories()
+
+    // Create the resource file
+    sourcesDir.resolve(resourceFileName).writeText(resourceContent)
+
+    // Write Package.swift with resource processing
+    writePackageManifest(
+        localPackageDir, packageName,
+        """
+            .target(
+                name: "$packageName",
+                resources: [
+                    .process("$resourceFileName"),
+                ]
+            ),
+        """.trimIndent()
     )
 
-    localPackageDir.resolve("Sources/$targetName/$targetName.swift").writeText(
+    // Write Swift source that exposes a resource accessor
+    sourcesDir.resolve("$packageName.swift").writeText(
         """
-                import Foundation
+            import Foundation
 
-                @objc public class LocalHelper: NSObject {
-                    @objc public static func greeting() -> String {
-                        return "Hello from $packageName"
+            @objc public class ResourceAccessor: NSObject {
+                @objc public static func resourceContent() -> String {
+                    guard let url = Bundle.module.url(forResource: "${resourceFileName.substringBeforeLast(".")}", withExtension: "${resourceFileName.substringAfterLast(".")}") else {
+                        return "RESOURCE_NOT_FOUND"
                     }
+                    return (try? String(contentsOf: url)) ?? "RESOURCE_READ_ERROR"
                 }
-            """.trimIndent()
+
+                @objc public static func resourceBundle() -> Bundle {
+                    return Bundle.module
+                }
+            }
+        """.trimIndent()
     )
 }
+
+internal fun writePackageManifest(
+    localPackageDir: Path,
+    packageName: String,
+    targetDefinition: String,
+) {
+    localPackageDir.resolve("Package.swift").writeText(
+        """
+            // swift-tools-version: ${"5.9"}
+            import PackageDescription
+        
+            let package = Package(
+                name: "$packageName",
+                platforms: [.iOS(.v${"15"})],
+                products: [
+                    .library(name: "$packageName", targets: ["$packageName"]),
+                ],
+                targets: [
+                    ${targetDefinition.prependIndent("            ")}
+                ]
+            )
+        """.trimIndent()
+    )
+}
+
+private fun writeLocalPackageSources(
+    sourcesDir: Path,
+    packageName: String,
+    sourceLanguage: SwiftPackageSourceLanguage,
+) {
+    when (sourceLanguage) {
+        SwiftPackageSourceLanguage.CXX -> {
+            val includeDir = sourcesDir.resolve("include")
+            includeDir.createDirectories()
+            includeDir.resolve("$packageName.h").writeText(
+                """
+                    #ifndef ${packageName}_h
+                    #define ${packageName}_h
+
+                    #ifdef __cplusplus
+                    extern "C" {
+                    #endif
+
+                    const char* cxx_greeting(void);
+
+                    #ifdef __cplusplus
+                    }
+                    #endif
+
+                    #endif /* ${packageName}_h */
+                """.trimIndent()
+            )
+            sourcesDir.resolve("$packageName.cpp").writeText(
+                """
+                    #include "include/$packageName.h"
+                    #include <string>
+
+                    const char* cxx_greeting(void) {
+                        std::string msg = "Hello from C++";
+                        return msg.c_str();
+                    }
+                """.trimIndent()
+            )
+        }
+        SwiftPackageSourceLanguage.OBJC -> {
+            sourcesDir.resolve("$packageName.h").writeText(
+                """
+                    #import <Foundation/Foundation.h>
+                
+                    @interface LocalHelper : NSObject
+                    + (NSString *)greeting;
+                    @end
+                """.trimIndent()
+            )
+            sourcesDir.resolve("$packageName.m").writeText(
+                """
+                    #import "$packageName.h"
+                
+                    @implementation LocalHelper
+                    + (NSString *)greeting {
+                        return @"Hello from LocalHelper";
+                    }
+                    @end
+                """.trimIndent()
+            )
+            sourcesDir.resolve("module.modulemap").writeText(moduleMapContent(packageName, "$packageName.h"))
+        }
+        SwiftPackageSourceLanguage.SWIFT_WITH_OBJC -> {
+            sourcesDir.resolve("$packageName.swift").writeText(swiftSourceContent())
+        }
+        SwiftPackageSourceLanguage.SWIFT -> {
+            sourcesDir.resolve("$packageName.swift").writeText(
+                """
+                    import Foundation
+                
+                    public class PureSwiftHelper {
+                        public static func greeting() -> String {
+                            return "Hello from PureSwiftHelper"
+                        }
+                    }
+                """.trimIndent()
+            )
+        }
+    }
+}
+
+fun createLocalSwiftPackageWithBinaryTarget(
+    localPackageDir: Path,
+    packageName: String,
+    linkage: XcframeworkLinkage = XcframeworkLinkage.DYNAMIC,
+    buildType: XcframeworkBuildType = XcframeworkBuildType.FRAMEWORK,
+) {
+    localPackageDir.createDirectories()
+
+    val xcframeworkPath = createStubSwiftXCFramework(
+        localPackageDir,
+        packageName,
+        linkage,
+        buildType
+    )
+    writePackageManifest(
+        localPackageDir = localPackageDir,
+        packageName = packageName,
+        targetDefinition = """
+            .binaryTarget(
+                name: "$packageName",
+                path: "${xcframeworkPath.fileName}"
+            ),
+        """.trimIndent(),
+    )
+}
+
+// endregion
 
 // region swift package description DTOs
 
@@ -279,4 +446,21 @@ data class XcodebuildPIFFrameworksBuildPhase(
 fun dumpXcodebuildPIF(appPath: Path): List<XcodebuildPIFEntry> {
     val outputFile = File.createTempFile("xcodebuild-pif", ".json")
     return runAppleToolCommand(appPath, listOf("xcodebuild", "-dumpPIF", outputFile.absolutePath), outputFile)
+}
+
+fun TestProject.commonizeAndDumpCinteropSignatures(
+    commonizerBasePath: Path = projectPath,
+    commonizeTask: String = "commonizeCInterop",
+): String {
+    build(commonizeTask)
+
+    val commonizerResult = commonizerBasePath.resolve("build/classes/kotlin/commonizer/swiftPMImport")
+        .listDirectoryEntries()
+        .single { it.isDirectory() }
+        .listDirectoryEntries()
+        .single { it.isDirectory() }
+        .listDirectoryEntries()
+        .single { it.isDirectory() }
+
+    return dumpKlibMetadataSignatures(commonizerResult.toFile())
 }
