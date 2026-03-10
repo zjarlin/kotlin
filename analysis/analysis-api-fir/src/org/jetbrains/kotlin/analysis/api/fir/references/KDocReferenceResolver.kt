@@ -705,10 +705,13 @@ internal object KDocReferenceResolver {
         if (possibleExtensionsByScope.flatten().isEmpty() || possibleReceivers.isEmpty()) return emptyList()
 
         return possibleReceivers.mapNotNull { receiverClassSymbol ->
-            val receiverType = receiverClassSymbol.defaultType
+            val actualReceiverType = receiverClassSymbol.defaultType
             possibleExtensionsByScope.firstNotNullOfOrNull { extensions ->
-                extensions.filter { it.canBeCalledAsExtensionOn(receiverType) }
-                    .toResolveResults(receiverClassReference = receiverClassSymbol).ifEmpty { null }
+                extensions.filter { callable ->
+                    if (!callable.isExtension) return@filter false
+                    val expectedReceiverType = callable.receiverType ?: return@filter false
+                    createUnificationSubstitutor(actualReceiverType, expectedReceiverType, isStrict = false) != null
+                }.toResolveResults(receiverClassReference = receiverClassSymbol).ifEmpty { null }
             }
         }.flatten()
     }

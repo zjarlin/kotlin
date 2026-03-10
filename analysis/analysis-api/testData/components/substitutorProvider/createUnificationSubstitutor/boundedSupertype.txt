@@ -1,0 +1,9 @@
+STRICT:
+Substitutor: <map substitutor: {T = kotlin/Int, X = kotlin/Int, R = kotlin/Int}>
+Substituted pairs:
+MyClass<kotlin/Int> <: MyClass<kotlin/Int> (Original: MyClass<kotlin/Int> <: MyClass<T>)
+
+NON-STRICT:
+Substitutor: <map substitutor: {T = kotlin/Int, X = kotlin/Int, R = kotlin/Int}>
+Substituted pairs:
+MyClass<kotlin/Int> <: MyClass<kotlin/Int> (Original: MyClass<kotlin/Int> <: MyClass<T>)

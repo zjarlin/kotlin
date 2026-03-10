@@ -1,0 +1,9 @@
+STRICT:
+Substitutor: <empty substitutor>
+Substituted pairs:
+SomeClassOut <: GenericFooOut<A> (Original: SomeClassOut <: GenericFooOut<A>)
+
+NON-STRICT:
+Substitutor: <empty substitutor>
+Substituted pairs:
+SomeClassOut <: GenericFooOut<A> (Original: SomeClassOut <: GenericFooOut<A>)

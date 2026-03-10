@@ -1,0 +1,9 @@
+STRICT:
+Substitutor: <empty substitutor>
+Substituted pairs:
+kotlin/Int <: kotlin/Int (Original: kotlin/Int <: kotlin/Int)
+
+NON-STRICT:
+Substitutor: <empty substitutor>
+Substituted pairs:
+kotlin/Int <: kotlin/Int (Original: kotlin/Int <: kotlin/Int)

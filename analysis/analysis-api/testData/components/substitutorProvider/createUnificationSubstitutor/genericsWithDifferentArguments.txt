@@ -1,0 +1,5 @@
+STRICT:
+Substitutor: null
+
+NON-STRICT:
+Substitutor: null

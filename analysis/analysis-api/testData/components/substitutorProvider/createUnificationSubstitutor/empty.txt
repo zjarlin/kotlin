@@ -1,0 +1,7 @@
+STRICT:
+Substitutor: <empty substitutor>
+Substituted pairs:
+
+NON-STRICT:
+Substitutor: <empty substitutor>
+Substituted pairs:

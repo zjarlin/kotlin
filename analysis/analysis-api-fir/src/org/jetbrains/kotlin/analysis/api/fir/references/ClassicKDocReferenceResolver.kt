@@ -366,10 +366,13 @@ internal object ClassicKDocReferenceResolver {
         if (!possibleExtensionsLayers.any() || !possibleReceiversLayers.any()) return emptyList()
 
         return possibleReceiversLayers.first().flatMap { receiverClassSymbol ->
-            val receiverType = receiverClassSymbol.defaultType
+            val actualReceiverType = receiverClassSymbol.defaultType
             possibleExtensionsLayers.map { extensionSymbolsLayer ->
-                extensionSymbolsLayer.filter { it.canBeCalledAsExtensionOn(receiverType) }
-                    .map { it.toResolveResult(receiverClassReference = receiverClassSymbol) }
+                extensionSymbolsLayer.filter { callable ->
+                    if (!callable.isExtension) return@filter false
+                    val expectedReceiverType = callable.receiverType ?: return@filter false
+                    createUnificationSubstitutor(actualReceiverType, expectedReceiverType, isStrict = false) != null
+                }.map { it.toResolveResult(receiverClassReference = receiverClassSymbol) }
             }.firstOrNull {
                 it.isNotEmpty()
             } ?: emptyList()

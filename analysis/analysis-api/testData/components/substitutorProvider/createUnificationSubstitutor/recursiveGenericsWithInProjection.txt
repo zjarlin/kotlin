@@ -1,0 +1,9 @@
+STRICT:
+Substitutor: <map substitutor: {R = SomeClassIn}>
+Substituted pairs:
+SomeClassIn <: GenericFooIn<SomeClassIn> (Original: SomeClassIn <: GenericFooIn<R>)
+
+NON-STRICT:
+Substitutor: <map substitutor: {R = SomeClassIn}>
+Substituted pairs:
+SomeClassIn <: GenericFooIn<SomeClassIn> (Original: SomeClassIn <: GenericFooIn<R>)

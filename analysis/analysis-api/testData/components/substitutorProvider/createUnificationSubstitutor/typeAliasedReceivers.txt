@@ -1,0 +1,9 @@
+STRICT:
+Substitutor: <empty substitutor>
+Substituted pairs:
+{FooAlias2=} Foo <: {FooAlias1=} Foo (Original: {FooAlias2=} Foo <: {FooAlias1=} Foo)
+
+NON-STRICT:
+Substitutor: <empty substitutor>
+Substituted pairs:
+{FooAlias2=} Foo <: {FooAlias1=} Foo (Original: {FooAlias2=} Foo <: {FooAlias1=} Foo)

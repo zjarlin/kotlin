@@ -23,6 +23,19 @@ internal class KaFe10SubstitutorProvider(
         }
     }
 
+    override fun createUnificationSubstitutor(
+        baseType: KaType,
+        targetType: KaType,
+        isStrict: Boolean,
+    ): KaSubstitutor = withValidityAssertion {
+        throw UnsupportedOperationException("This operation is not supported in the K1 version of the Analysis API.")
+    }
+
+    override fun createUnificationSubstitutor(baseTypesToTargetTypes: List<Pair<KaType, KaType>>, isStrict: Boolean): KaSubstitutor =
+        withValidityAssertion {
+            throw UnsupportedOperationException("This operation is not supported in the K1 version of the Analysis API.")
+        }
+
     override fun createSubstitutor(mappings: Map<KaTypeParameterSymbol, KaType>): KaSubstitutor = withValidityAssertion {
         if (mappings.isEmpty()) return KaSubstitutor.Empty(token)
 
