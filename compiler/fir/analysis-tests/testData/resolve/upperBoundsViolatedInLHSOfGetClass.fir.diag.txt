@@ -1,0 +1,1 @@
+/upperBoundsViolatedInLHSOfGetClass.kt:(172,174): warning: Usage of type alias in the left-hand side results in incorrect type of class literal expression: type argument must be subtype of 'Inv<String>'. Try to use the typealias expansion instead.
