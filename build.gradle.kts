@@ -970,6 +970,7 @@ tasks {
         dependsOn(":compiler:multiplatform-parsing:jvmTest")
         dependsOn(":compiler:fir:modularized-tests:test")
         dependsOn(":compiler:util:test")
+        dependsOn(":compiler:java-direct:test")
     }
 
     register("miscTest") {
