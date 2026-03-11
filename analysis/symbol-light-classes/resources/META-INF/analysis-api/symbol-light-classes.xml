@@ -4,5 +4,9 @@
         serviceInterface="org.jetbrains.kotlin.asJava.KotlinAsJavaSupport"
         serviceImplementation="org.jetbrains.kotlin.light.classes.symbol.SymbolKotlinAsJavaSupport"
     />
+    <applicationService
+        serviceInterface="org.jetbrains.kotlin.asJava.finder.KaLightClassesJvmModuleProvider"
+        serviceImplementation="org.jetbrains.kotlin.light.classes.symbol.KaLightClassesJvmModuleProviderImpl"
+    />
   </extensions>
 </idea-plugin>

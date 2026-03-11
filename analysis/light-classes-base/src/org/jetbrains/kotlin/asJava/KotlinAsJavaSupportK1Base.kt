@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.asJava
 
+import com.intellij.openapi.module.Module
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.ModificationTracker
 import com.intellij.psi.util.CachedValueProvider
@@ -20,9 +21,9 @@ import org.jetbrains.kotlin.psi.*
  * The user-data is stored in the corresponding [KtElement]s.
  */
 abstract class KotlinAsJavaSupportK1Base<TModule : Any>(project: Project) : KotlinAsJavaSupportBase<TModule>(project) {
-    override fun getLightClass(classOrObject: KtClassOrObject): KtLightClass? = ifValid(classOrObject) {
+    override fun getLightClass(classOrObject: KtClassOrObject, module: Module?): KtLightClass? = ifValid(classOrObject) {
         cacheLightClass(classOrObject) {
-            val lightClass = createLightClass(classOrObject) ?: return@cacheLightClass cachedValueResult(null)
+            val lightClass = createLightClass(classOrObject, null) ?: return@cacheLightClass cachedValueResult(null)
             val containingFile = classOrObject.containingKtFile
             val cachedValue = when (declarationLocation(containingFile)) {
                 DeclarationLocation.ProjectSources -> {
@@ -41,9 +42,9 @@ abstract class KotlinAsJavaSupportK1Base<TModule : Any>(project: Project) : Kotl
         }
     }
 
-    override fun getLightFacade(file: KtFile): KtLightClassForFacade? = ifValid(file) {
+    override fun getLightFacade(file: KtFile, module: Module?): KtLightClassForFacade? = ifValid(file) {
         cacheLightClass(file) {
-            val lightFacade = createLightFacade(file) ?: return@cacheLightClass cachedValueResult(null)
+            val lightFacade = createLightFacade(file, null) ?: return@cacheLightClass cachedValueResult(null)
             val facadeFiles = lightFacade.files
             val cachedValue = when {
                 facadeFiles.none(KtFile::isCompiled) -> {
@@ -59,9 +60,9 @@ abstract class KotlinAsJavaSupportK1Base<TModule : Any>(project: Project) : Kotl
         }
     }
 
-    override fun getLightClassForScript(script: KtScript): KtLightClass? = ifValid(script) {
+    override fun getLightClassForScript(script: KtScript, module: Module?): KtLightClass? = ifValid(script) {
         cacheLightClass(script) {
-            val lightScript = createLightScript(script) ?: return@cacheLightClass cachedValueResult(null)
+            val lightScript = createLightScript(script, null) ?: return@cacheLightClass cachedValueResult(null)
             val cachedValue = LightClassCachedValue(lightScript, projectWideOutOfBlockModificationTracker())
             cachedValueResult(cachedValue)
         }

@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.asJava
 
+import com.intellij.openapi.module.Module
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiClass
 import com.intellij.psi.search.GlobalSearchScope
@@ -17,16 +18,43 @@ import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.KtScript
 
 abstract class KotlinAsJavaSupport {
-    abstract fun getLightClass(classOrObject: KtClassOrObject): KtLightClass?
+    /**
+     * Creates a [KtLightClass] for the given [classOrObject].
+     *
+     * [module] is used to specify the context module with which [KtLightClass] should be created.
+     * If `null`, the declaration-site module is used.
+     */
+    abstract fun getLightClass(classOrObject: KtClassOrObject, module: Module? = null): KtLightClass?
 
-    abstract fun getLightClassForScript(script: KtScript): KtLightClass?
+    /**
+     * Creates a [KtLightClass] for the given [script].
+     *
+     * [module] is used to specify the context module with which [KtLightClass] should be created.
+     * If `null`, the declaration-site module is used.
+     */
+    abstract fun getLightClassForScript(script: KtScript, module: Module? = null): KtLightClass?
 
     abstract fun getFakeLightClass(classOrObject: KtClassOrObject): KtFakeLightClass
 
-    abstract fun getLightFacade(file: KtFile): KtLightClassForFacade?
+    /**
+     * Creates a [KtLightClass] for the given [file].
+     *
+     * [module] is used to specify the context module with which [KtLightClassForFacade] should be created.
+     * If `null`, the declaration-site module is used.
+     */
+    abstract fun getLightFacade(file: KtFile, module: Module? = null): KtLightClassForFacade?
 
     abstract fun createFacadeForSyntheticFile(file: KtFile): KtLightClassForFacade
 
+    /**
+     * Returns all facade classes for the given [facadeFqName] found in [scope].
+     *
+     * All [KtLightClassForFacade]s are created in the context of a JVM module:
+     * - If the original file was located in a JVM module, this module is used as a context.
+     * - If the original file was located in a COMMON module, a suitable JVM implementation module is passed as a context.
+     *   This JVM module is the first implementation module found that is covered by the provided [scope],
+     *   see [GlobalSearchScope.isSearchInModuleContent].
+     */
     abstract fun getFacadeClasses(facadeFqName: FqName, scope: GlobalSearchScope): Collection<KtLightClassForFacade>
 
     /**
