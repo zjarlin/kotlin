@@ -3,6 +3,7 @@ import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.jetbrains.kotlin.build.androidsdkprovisioner.ProvisioningType
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.AbstractKotlinCompile
+import java.io.File
 import java.nio.file.Paths
 
 plugins {
@@ -587,124 +588,168 @@ tasks.withType<Test>().configureEach {
 
 excludeGradleEmbeddedStdlibFromTestTasksRuntimeClasspath()
 
-tasks.register<Sync>("collectKoverIcReports") {
-    group = KGP_TEST_TASKS_GROUP
-    description = "Collect Kover .ic reports from integration and functional tests into a single directory"
-
-    val integrationTestReportsDir = layout.buildDirectory.dir("kover/testkit")
-    val functionalTestReportsDir = project(":kotlin-gradle-plugin").layout.buildDirectory.dir("kover/bin-reports")
-    val combinedReportsDir = layout.buildDirectory.dir("kover/combined-ic")
-
-    from(integrationTestReportsDir) {
-        include("*.ic")
-        eachFile { name = "integration-${name}" }
-    }
-    from(functionalTestReportsDir) {
-        include("*.ic")
-        eachFile { name = "functional-${name}" }
-    }
-    into(combinedReportsDir)
-
-    inputs.dir(integrationTestReportsDir)
-    inputs.dir(functionalTestReportsDir)
-    outputs.dir(combinedReportsDir)
-}
-
 /**
  * Configuration for Kover report generation tasks.
  */
 class KoverReportConfig(
     val reportType: String,
     val reportDir: Provider<RegularFile>,
+    val reportFiles: Provider<Set<File>>,
+    val inputDirs: List<Provider<Directory>>,
     val extraArgs: List<String> = emptyList(),
     val reportMessage: String,
 )
+
+val integrationTestReportsDir = layout.buildDirectory.dir("kover/testkit")
+val functionalTestReportsDir = project(":kotlin-gradle-plugin").layout.buildDirectory.dir("kover/bin-reports")
+
+val integrationKoverReportFiles = providers.provider<Set<File>> {
+    integrationTestReportsDir.get().asFileTree.matching { include("*.ic") }.files
+}
+
+val functionalKoverReportFiles = providers.provider<Set<File>> {
+    functionalTestReportsDir.get().asFileTree.matching { include("functionalTest.ic") }.files
+}
+
+val combinedKoverReportFiles = providers.provider {
+    buildSet {
+        addAll(functionalKoverReportFiles.get())
+        addAll(integrationKoverReportFiles.get())
+    }
+}
 
 fun TaskContainer.registerKoverReportTask(
     taskName: String,
     description: String,
     config: KoverReportConfig,
-) = register<JavaExec>(taskName) {
-    group = KGP_TEST_TASKS_GROUP
-    this.description = description
+): TaskProvider<JavaExec> {
+    return register<JavaExec>(taskName) {
+        group = KGP_TEST_TASKS_GROUP
+        this.description = description
 
-    dependsOn("collectKoverIcReports")
+        val kgpProject = project(":kotlin-gradle-plugin")
+        val kgpApiProject = project(":kotlin-gradle-plugin-api")
 
-    val kgpProject = project(":kotlin-gradle-plugin")
-    val kgpApiProject = project(":kotlin-gradle-plugin-api")
+        val classesDirs = listOf(
+            kgpProject.layout.buildDirectory.dir("classes/kotlin"),
+            kgpApiProject.layout.buildDirectory.dir("classes/kotlin"),
+        )
 
-    val koverReportsDir = layout.buildDirectory.dir("kover/combined-ic")
+        val sourceDirs = listOf(
+            kgpProject.projectDir.resolve("src/common/kotlin"),
+            kgpProject.projectDir.resolve("src/main/kotlin"),
+            kgpApiProject.projectDir.resolve("src/common/kotlin"),
+        )
 
-    val classesDirs = listOf(
-        kgpProject.layout.buildDirectory.dir("classes/kotlin"),
-        kgpApiProject.layout.buildDirectory.dir("classes/kotlin"),
-    )
-
-    val sourceDirs = listOf(
-        kgpProject.projectDir.resolve("src/common/kotlin"),
-        kgpProject.projectDir.resolve("src/main/kotlin"),
-        kgpApiProject.projectDir.resolve("src/common/kotlin"),
-    )
-
-    val koverReportFiles = koverReportsDir.map { it.asFileTree.matching { include("*.ic") } }
-
-    onlyIf {
-        if (koverReportFiles.get().files.isEmpty()) {
-            logger.lifecycle("Skipping $taskName: no Kover .ic reports found in ${koverReportsDir.get().asFile.absolutePath}")
-            false
-        } else {
-            true
-        }
-    }
-
-    classpath(koverCli)
-    mainClass = "kotlinx.kover.cli.MainKt"
-
-    inputs.files(koverReportFiles)
-    classesDirs.forEach { inputs.dir(it) }
-    sourceDirs.forEach { inputs.dir(it) }
-
-    argumentProviders.add(CommandLineArgumentProvider {
-        val classSubDirs = classesDirs.flatMap { dir ->
-            dir.get().asFile.listFiles()
-                ?.filter { it.isDirectory }
-                ?.filterNot { it.name in setOf("functionalTest", "test") }
-                .orEmpty()
-        }
-        buildList {
-            add("report")
-            koverReportFiles.get().files.forEach { add(it.absolutePath) }
-            classSubDirs.forEach { dir ->
-                add("--classfiles")
-                add(dir.absolutePath)
+        onlyIf {
+            if (config.reportFiles.get().isEmpty()) {
+                logger.lifecycle(
+                    "Skipping $taskName: no Kover .ic reports found in " +
+                            config.inputDirs.joinToString(" or ") { it.get().asFile.absolutePath }
+                )
+                false
+            } else {
+                true
             }
-            sourceDirs.forEach { src ->
-                add("--src")
-                add(src.absolutePath)
-            }
-            add("--${config.reportType}")
-            add(config.reportDir.get().asFile.absolutePath)
-            addAll(config.extraArgs)
         }
-    })
 
-    outputs.dir(config.reportDir.get().asFile.parentFile)
+        classpath(koverCli)
+        mainClass = "kotlinx.kover.cli.MainKt"
 
-    doLast {
-        logger.lifecycle(config.reportMessage)
+        val classSubDirs = providers.provider {
+            classesDirs.flatMap { dir ->
+                dir.get().asFile.listFiles()
+                    ?.filter { it.isDirectory }
+                    ?.filterNot { it.name in setOf("functionalTest", "test", "testFixtures") }
+                    .orEmpty()
+            }
+        }
+
+        inputs.files(config.reportFiles)
+        inputs.files(classSubDirs)
+        sourceDirs.forEach { inputs.dir(it) }
+
+        argumentProviders.add(CommandLineArgumentProvider {
+            buildList {
+                add("report")
+                config.reportFiles.get().forEach { add(it.absolutePath) }
+                classSubDirs.get().forEach { dir ->
+                    add("--classfiles")
+                    add(dir.absolutePath)
+                }
+                sourceDirs.forEach { src ->
+                    add("--src")
+                    add(src.absolutePath)
+                }
+                add("--${config.reportType}")
+                add(config.reportDir.get().asFile.absolutePath)
+                addAll(config.extraArgs)
+            }
+        })
+
+        outputs.dir(config.reportDir.get().asFile.parentFile)
+
+        doLast {
+            logger.lifecycle(config.reportMessage)
+        }
     }
 }
 
-tasks.registerKoverReportTask(
-    taskName = "koverCustomHtmlReport",
-    description = "Generate HTML coverage report from Kover TestKit data using kover-cli",
+val koverCustomFunctionalHtmlReport = tasks.registerKoverReportTask(
+    taskName = "koverCustomFunctionalHtmlReport",
+    description = "Generate HTML coverage report for functional tests using kover-cli",
     config = KoverReportConfig(
         reportType = "html",
-        reportDir = layout.buildDirectory.file("reports/kover/html"),
-        extraArgs = listOf("--title", "Kotlin Gradle Plugin Integration Tests Coverage"),
-        reportMessage = "Kover HTML report generated at: ${layout.buildDirectory.dir("reports/kover/html").get().asFile.absolutePath}/index.html",
+        reportDir = layout.buildDirectory.file("reports/kover/html/functional"),
+        reportFiles = functionalKoverReportFiles,
+        inputDirs = listOf(functionalTestReportsDir),
+        extraArgs = listOf("--title", "Kotlin Gradle Plugin Functional Tests Coverage"),
+        reportMessage = "Kover functional HTML report generated at: ${
+            layout.buildDirectory.dir("reports/kover/html/functional").get().asFile.absolutePath
+        }/index.html",
     ),
 )
+
+val koverCustomIntegrationHtmlReport = tasks.registerKoverReportTask(
+    taskName = "koverCustomIntegrationHtmlReport",
+    description = "Generate HTML coverage report for integration tests using kover-cli",
+    config = KoverReportConfig(
+        reportType = "html",
+        reportDir = layout.buildDirectory.file("reports/kover/html/integration"),
+        reportFiles = integrationKoverReportFiles,
+        inputDirs = listOf(integrationTestReportsDir),
+        extraArgs = listOf("--title", "Kotlin Gradle Plugin Integration Tests Coverage"),
+        reportMessage = "Kover integration HTML report generated at: ${
+            layout.buildDirectory.dir("reports/kover/html/integration").get().asFile.absolutePath
+        }/index.html",
+    ),
+)
+
+val koverCustomCombinedHtmlReport = tasks.registerKoverReportTask(
+    taskName = "koverCustomCombinedHtmlReport",
+    description = "Generate HTML coverage report for functional and integration tests using kover-cli",
+    config = KoverReportConfig(
+        reportType = "html",
+        reportDir = layout.buildDirectory.file("reports/kover/html/combined"),
+        reportFiles = combinedKoverReportFiles,
+        inputDirs = listOf(functionalTestReportsDir, integrationTestReportsDir),
+        extraArgs = listOf("--title", "Kotlin Gradle Plugin Functional and Integration Tests Coverage"),
+        reportMessage = "Kover combined HTML report generated at: ${
+            layout.buildDirectory.dir("reports/kover/html/combined").get().asFile.absolutePath
+        }/index.html",
+    ),
+)
+
+tasks.register("koverCustomHtmlReport") {
+    group = KGP_TEST_TASKS_GROUP
+    description = "Generate functional, integration, and combined HTML coverage reports from Kover data using kover-cli"
+
+    dependsOn(
+        koverCustomFunctionalHtmlReport,
+        koverCustomIntegrationHtmlReport,
+        koverCustomCombinedHtmlReport,
+    )
+}
 
 tasks.registerKoverReportTask(
     taskName = "koverCustomXmlReport",
@@ -712,6 +757,10 @@ tasks.registerKoverReportTask(
     config = KoverReportConfig(
         reportType = "xml",
         reportDir = layout.buildDirectory.file("reports/kover/report.xml"),
-        reportMessage = "Kover XML report generated at: ${layout.buildDirectory.file("reports/kover/report.xml").get().asFile.absolutePath}",
+        reportFiles = combinedKoverReportFiles,
+        inputDirs = listOf(functionalTestReportsDir, integrationTestReportsDir),
+        reportMessage = "Kover XML report generated at: ${
+            layout.buildDirectory.file("reports/kover/report.xml").get().asFile.absolutePath
+        }",
     ),
 )
