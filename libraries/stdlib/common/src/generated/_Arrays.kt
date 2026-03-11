@@ -6759,7 +6759,7 @@ public fun CharArray.sortedArrayDescending(): CharArray {
 }
 
 /**
- * Returns an array with all elements of this array sorted according the specified [comparator].
+ * Returns an array with all elements of this array sorted according to the specified [comparator].
  * 
  * Use [sortedWith] if you need to get the result in a list.
  * 
@@ -7093,10 +7093,6 @@ public fun <T> Array<out T>.sortedWith(comparator: Comparator<in T>): List<T> {
 
 /**
  * Returns a list of all elements sorted according to the specified [comparator].
- * 
- * Use [sortedArrayWith] if you need to get the result in an array.
- * 
- * @see sortedArrayWith
  */
 public fun ByteArray.sortedWith(comparator: Comparator<in Byte>): List<Byte> {
     return toTypedArray().apply { sortWith(comparator) }.asList()
@@ -7104,10 +7100,6 @@ public fun ByteArray.sortedWith(comparator: Comparator<in Byte>): List<Byte> {
 
 /**
  * Returns a list of all elements sorted according to the specified [comparator].
- * 
- * Use [sortedArrayWith] if you need to get the result in an array.
- * 
- * @see sortedArrayWith
  */
 public fun ShortArray.sortedWith(comparator: Comparator<in Short>): List<Short> {
     return toTypedArray().apply { sortWith(comparator) }.asList()
@@ -7115,10 +7107,6 @@ public fun ShortArray.sortedWith(comparator: Comparator<in Short>): List<Short> 
 
 /**
  * Returns a list of all elements sorted according to the specified [comparator].
- * 
- * Use [sortedArrayWith] if you need to get the result in an array.
- * 
- * @see sortedArrayWith
  */
 public fun IntArray.sortedWith(comparator: Comparator<in Int>): List<Int> {
     return toTypedArray().apply { sortWith(comparator) }.asList()
@@ -7126,10 +7114,6 @@ public fun IntArray.sortedWith(comparator: Comparator<in Int>): List<Int> {
 
 /**
  * Returns a list of all elements sorted according to the specified [comparator].
- * 
- * Use [sortedArrayWith] if you need to get the result in an array.
- * 
- * @see sortedArrayWith
  */
 public fun LongArray.sortedWith(comparator: Comparator<in Long>): List<Long> {
     return toTypedArray().apply { sortWith(comparator) }.asList()
@@ -7137,10 +7121,6 @@ public fun LongArray.sortedWith(comparator: Comparator<in Long>): List<Long> {
 
 /**
  * Returns a list of all elements sorted according to the specified [comparator].
- * 
- * Use [sortedArrayWith] if you need to get the result in an array.
- * 
- * @see sortedArrayWith
  */
 public fun FloatArray.sortedWith(comparator: Comparator<in Float>): List<Float> {
     return toTypedArray().apply { sortWith(comparator) }.asList()
@@ -7148,10 +7128,6 @@ public fun FloatArray.sortedWith(comparator: Comparator<in Float>): List<Float> 
 
 /**
  * Returns a list of all elements sorted according to the specified [comparator].
- * 
- * Use [sortedArrayWith] if you need to get the result in an array.
- * 
- * @see sortedArrayWith
  */
 public fun DoubleArray.sortedWith(comparator: Comparator<in Double>): List<Double> {
     return toTypedArray().apply { sortWith(comparator) }.asList()
@@ -7159,10 +7135,6 @@ public fun DoubleArray.sortedWith(comparator: Comparator<in Double>): List<Doubl
 
 /**
  * Returns a list of all elements sorted according to the specified [comparator].
- * 
- * Use [sortedArrayWith] if you need to get the result in an array.
- * 
- * @see sortedArrayWith
  */
 public fun BooleanArray.sortedWith(comparator: Comparator<in Boolean>): List<Boolean> {
     return toTypedArray().apply { sortWith(comparator) }.asList()
@@ -7170,10 +7142,6 @@ public fun BooleanArray.sortedWith(comparator: Comparator<in Boolean>): List<Boo
 
 /**
  * Returns a list of all elements sorted according to the specified [comparator].
- * 
- * Use [sortedArrayWith] if you need to get the result in an array.
- * 
- * @see sortedArrayWith
  */
 public fun CharArray.sortedWith(comparator: Comparator<in Char>): List<Char> {
     return toTypedArray().apply { sortWith(comparator) }.asList()
