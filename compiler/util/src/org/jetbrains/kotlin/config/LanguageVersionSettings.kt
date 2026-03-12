@@ -617,6 +617,7 @@ enum class LanguageFeature(
     ForbidExposingPackagePrivateInInternal(sinceVersion = null, enabledInProgressiveMode = true, "KTLC-271"),
     JvmLoadAnnotationsOnAnnotationProperties(sinceVersion = null, "KT-22463"),
     TreatProvideDelegateAsConventionName(sinceVersion = null, "KT-83538"),
+    ValueClasses(sinceVersion = null, "KT-84904"),
     ;
 
     constructor(
