@@ -322,23 +322,13 @@ internal class CustomBitSet private constructor(size: Int, data: LongArray) {
     fun hashCodeLong(): Long {
         var h = 1234L
         lazy?.let { lazy ->
-            val bits = lazy.toIntArray()
-            bits.sort()
-            var currentIdx = -1
-            var currentWord = 0L
-            for (bit in bits) {
-                val idx = bit ushr 6
-                if (idx != currentIdx) {
-                    if (currentIdx != -1) h = h xor (currentWord * (currentIdx + 1))
-                    currentIdx = idx
-                    currentWord = 0L
-                }
-                currentWord = currentWord or (1L shl (bit and 63))
+            lazy.forEach { bit ->
+                val i = bit ushr 6
+                val datai = 1L shl (bit and 63)
+                h = h xor (datai * (i + 1))
             }
-            if (currentIdx != -1) h = h xor (currentWord * (currentIdx + 1))
             return h
         }
-
         for (i in size - 1 downTo 0) {
             h = h xor (data[i] * (i + 1))
         }
