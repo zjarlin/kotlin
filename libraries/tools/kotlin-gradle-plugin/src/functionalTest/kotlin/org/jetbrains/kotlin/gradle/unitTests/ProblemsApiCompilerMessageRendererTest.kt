@@ -115,7 +115,7 @@ class ProblemsApiCompilerMessageRendererTest {
     }
 
     @Test
-    fun `replay delegates buffered diagnostics for each severity`() {
+    fun `replay delegates only warning and error diagnostics`() {
         val reporter = RecordingCompilerDiagnosticsProblemsReporter()
         val renderer = ProblemsApiCompilerMessageRenderer()
 
@@ -125,8 +125,9 @@ class ProblemsApiCompilerMessageRendererTest {
         }
         renderer.replayTo(reporter)
 
-        assertEquals(severities.size, reporter.calls.size)
-        severities.forEachIndexed { index, severity ->
+        val bufferedSeverities = listOf(Severity.ERROR, Severity.WARNING)
+        assertEquals(bufferedSeverities.size, reporter.calls.size)
+        bufferedSeverities.forEachIndexed { index, severity ->
             assertEquals(severity, reporter.calls[index].severity)
             assertEquals("message for $severity", reporter.calls[index].message)
         }

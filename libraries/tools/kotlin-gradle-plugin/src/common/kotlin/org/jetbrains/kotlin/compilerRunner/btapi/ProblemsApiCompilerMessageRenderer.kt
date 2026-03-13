@@ -36,7 +36,10 @@ internal class ProblemsApiCompilerMessageRenderer : CompilerMessageRenderer {
         message: String,
         location: CompilerMessageRenderer.SourceLocation?,
     ): String {
-        bufferedDiagnostics.add(BufferedDiagnostic(severity, message, location))
+        // Problems API reporting is limited to actionable compiler diagnostics.
+        if (severity == CompilerMessageRenderer.Severity.ERROR || severity == CompilerMessageRenderer.Severity.WARNING) {
+            bufferedDiagnostics.add(BufferedDiagnostic(severity, message, location))
+        }
 
         return buildString {
             location?.apply {
