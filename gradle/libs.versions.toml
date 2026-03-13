@@ -188,7 +188,7 @@ org-tukaani-xz = { module = "org.tukaani:xz", version.ref = "org-tukaani-xz"}
 slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
 maven-xml-impl = { module = "org.apache.maven:maven-xml-impl", version.ref = "maven-xml-impl" }
 
-kotlinx-kover-jvm-agent = { module = "org.jetbrains.kotlinx:kover-jvm-agent", version.ref = "kotlinx-kover" }
+jacoco-agent = { module = "org.jacoco:org.jacoco.agent", version = "0.8.14" }
 kotlinx-kover-cli = { module = "org.jetbrains.kotlinx:kover-cli", version.ref = "kotlinx-kover" }
 
 [plugins]

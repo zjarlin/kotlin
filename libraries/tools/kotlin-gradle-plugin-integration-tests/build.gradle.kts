@@ -28,7 +28,7 @@ val koverCli: Configuration by configurations.creating {
 }
 
 dependencies {
-    koverAgent(libs.kotlinx.kover.jvm.agent)
+    koverAgent(libs.jacoco.agent) { artifact { classifier = "runtime" } }
     koverCli(libs.kotlinx.kover.cli)
 }
 
@@ -604,11 +604,11 @@ val integrationTestReportsDir = layout.buildDirectory.dir("kover/testkit")
 val functionalTestReportsDir = project(":kotlin-gradle-plugin").layout.buildDirectory.dir("kover/bin-reports")
 
 val integrationKoverReportFiles = providers.provider<Set<File>> {
-    integrationTestReportsDir.get().asFileTree.matching { include("*.ic") }.files
+    integrationTestReportsDir.get().asFileTree.matching { include("*.exec") }.files
 }
 
 val functionalKoverReportFiles = providers.provider<Set<File>> {
-    functionalTestReportsDir.get().asFileTree.matching { include("functionalTest.ic") }.files
+    functionalTestReportsDir.get().asFileTree.matching { include("functionalTest.exec") }.files
 }
 
 val combinedKoverReportFiles = providers.provider {
@@ -644,7 +644,7 @@ fun TaskContainer.registerKoverReportTask(
         onlyIf {
             if (config.reportFiles.get().isEmpty()) {
                 logger.lifecycle(
-                    "Skipping $taskName: no Kover .ic reports found in " +
+                    "Skipping $taskName: no Kover .exec reports found in " +
                             config.inputDirs.joinToString(" or ") { it.get().asFile.absolutePath }
                 )
                 false

@@ -718,4 +718,5 @@ kover {
             disabledForAll = !koverEnabled
         }
     }
+    useJacoco()
 }
