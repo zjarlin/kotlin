@@ -20,6 +20,7 @@ import org.jetbrains.kotlin.platform.isWasm
 /**
  * Evaluates functions that are annotated with [kotlin.internal.IntrinsicConstEvaluation].
  */
+@Suppress("unused")
 class ConstEvaluationLowering(
     val context: CommonBackendContext,
     private val suppressErrors: Boolean = context.configuration.getBoolean(CommonConfigurationKeys.IGNORE_CONST_OPTIMIZATION_ERRORS),
@@ -31,6 +32,6 @@ class ConstEvaluationLowering(
     private val mode = EvaluationMode.OnlyIntrinsicConst(isFloatingPointOptimizationDisabled = configuration.platform.isJs() || configuration.platform.isWasm())
 
     override fun lower(irFile: IrFile) {
-        irFile.runConstOptimizations(interpreter, mode, evaluatedConstTracker, inlineConstTracker, suppressErrors)
+        //irFile.runConstOptimizations(interpreter, mode, evaluatedConstTracker, inlineConstTracker, suppressErrors)
     }
 }
