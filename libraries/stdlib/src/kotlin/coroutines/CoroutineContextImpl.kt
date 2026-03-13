@@ -47,6 +47,11 @@ public abstract class AbstractCoroutineContextElement(public override val key: K
  */
 @SinceKotlin("1.3")
 @ExperimentalStdlibApi
+@Deprecated(
+    "The API for working with polymorphic CoroutineContextKeys is proved to be error prone and it not recommended for use. " +
+            "Consider using regular explicit casts if the context element is indeed polymorphic."
+)
+@DeprecatedSinceKotlin(warningSince = "2.4")
 public abstract class AbstractCoroutineContextKey<B : Element, E : B>(
     baseKey: Key<B>,
     private val safeCast: (element: Element) -> E?
@@ -65,6 +70,11 @@ public abstract class AbstractCoroutineContextKey<B : Element, E : B>(
  */
 @SinceKotlin("1.3")
 @ExperimentalStdlibApi
+@Deprecated(
+    "The API for working with polymorphic CoroutineContextKeys is proved to be error prone and it not recommended for use. " +
+            "Consider using regular explicit casts if the context element is indeed polymorphic."
+)
+@DeprecatedSinceKotlin(warningSince = "2.4")
 public fun <E : Element> Element.getPolymorphicElement(key: Key<E>): E? {
     if (key is AbstractCoroutineContextKey<*, *>) {
         @Suppress("UNCHECKED_CAST")
@@ -83,6 +93,11 @@ public fun <E : Element> Element.getPolymorphicElement(key: Key<E>): E? {
  */
 @SinceKotlin("1.3")
 @ExperimentalStdlibApi
+@Deprecated(
+    "The API for working with polymorphic CoroutineContextKeys is proved to be error prone and it not recommended for use. " +
+            "Consider using regular explicit casts if the context element is indeed polymorphic."
+)
+@DeprecatedSinceKotlin(warningSince = "2.4")
 public fun Element.minusPolymorphicKey(key: Key<*>): CoroutineContext {
     if (key is AbstractCoroutineContextKey<*, *>) {
         return if (key.isSubKey(this.key) && key.tryCast(this) != null) EmptyCoroutineContext else this
