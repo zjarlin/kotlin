@@ -547,6 +547,11 @@ internal fun KaSession.createInheritanceList(
             }
         }
 
+    // For JvmRecord data classes, add java.lang.Record as the superclass
+    if (forExtendsList && lightClass.isRecord) {
+        listBuilder.addReference(JvmStandardClassIds.Java.Record.asFqNameString())
+    }
+
     return listBuilder
 }
 
