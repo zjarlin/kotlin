@@ -5,46 +5,40 @@
 
 package org.jetbrains.kotlin.konan.test.configuration
 
+import org.jetbrains.kotlin.konan.test.Fir2IrCliNativeFacade
+import org.jetbrains.kotlin.konan.test.FirCliNativeFacade
+import org.jetbrains.kotlin.konan.test.NativePreSerializationLoweringCliFacade
 import org.jetbrains.kotlin.platform.konan.NativePlatforms
-import org.jetbrains.kotlin.test.Constructor
 import org.jetbrains.kotlin.test.TargetBackend
 import org.jetbrains.kotlin.test.backend.BlackBoxCodegenSuppressor
-import org.jetbrains.kotlin.test.backend.ir.IrBackendInput
 import org.jetbrains.kotlin.test.builders.TestConfigurationBuilder
 import org.jetbrains.kotlin.test.builders.firHandlersStep
+import org.jetbrains.kotlin.test.builders.irHandlersStep
+import org.jetbrains.kotlin.test.builders.loweredIrHandlersStep
 import org.jetbrains.kotlin.test.configuration.commonCodegenConfiguration
 import org.jetbrains.kotlin.test.configuration.commonFirHandlersForCodegenTest
 import org.jetbrains.kotlin.test.directives.ConfigurationDirectives
 import org.jetbrains.kotlin.test.directives.DiagnosticsDirectives
 import org.jetbrains.kotlin.test.directives.model.ValueDirective
-import org.jetbrains.kotlin.test.frontend.fir.FirOutputArtifact
-import org.jetbrains.kotlin.test.frontend.fir.handlers.FirCfgConsistencyHandler
-import org.jetbrains.kotlin.test.frontend.fir.handlers.FirCfgDumpHandler
-import org.jetbrains.kotlin.test.frontend.fir.handlers.FirDiagnosticsHandler
-import org.jetbrains.kotlin.test.frontend.fir.handlers.FirDumpHandler
-import org.jetbrains.kotlin.test.frontend.fir.handlers.FirResolvedTypesVerifier
+import org.jetbrains.kotlin.test.frontend.fir.handlers.*
 import org.jetbrains.kotlin.test.model.DependencyKind
-import org.jetbrains.kotlin.test.model.Frontend2BackendConverter
-import org.jetbrains.kotlin.test.model.FrontendFacade
-import org.jetbrains.kotlin.test.model.FrontendKind
-import org.jetbrains.kotlin.test.model.IrPreSerializationLoweringFacade
+import org.jetbrains.kotlin.test.model.FrontendKinds
 import org.jetbrains.kotlin.test.services.LibraryProvider
 import org.jetbrains.kotlin.test.services.sourceProviders.AdditionalDiagnosticsSourceFilesProvider
 import org.jetbrains.kotlin.test.services.sourceProviders.CoroutineHelpersSourceFilesProvider
 import org.jetbrains.kotlin.utils.bind
 
-@Suppress("reformat")
+/**
+ * Sets up all first-stage steps from frontend till pre-serialization lowerings (included).
+ * Also, sets up corresponding handlers steps for each facade step.
+ */
 fun TestConfigurationBuilder.commonConfigurationForNativeFirstStageUpToSerialization(
-    targetFrontend: FrontendKind<FirOutputArtifact>,
-    frontendFacade: Constructor<FrontendFacade<FirOutputArtifact>>,
-    frontendToIrConverter: Constructor<Frontend2BackendConverter<FirOutputArtifact, IrBackendInput>>,
-    irPreSerializationLoweringFacade: Constructor<IrPreSerializationLoweringFacade<IrBackendInput>>,
     customIgnoreDirective: ValueDirective<TargetBackend>? = null,
 ) {
     commonCodegenConfiguration()
 
     globalDefaults {
-        frontend = targetFrontend
+        frontend = FrontendKinds.FIR
         targetPlatform = NativePlatforms.unspecifiedNativePlatform
         dependencyKind = DependencyKind.Binary
     }
@@ -63,7 +57,7 @@ fun TestConfigurationBuilder.commonConfigurationForNativeFirstStageUpToSerializa
         ::BlackBoxCodegenSuppressor.bind(customIgnoreDirective, null),
     )
 
-    facadeStep(frontendFacade)
+    facadeStep(::FirCliNativeFacade)
     firHandlersStep {
         commonFirHandlersForCodegenTest()
         useHandlers(
@@ -75,7 +69,9 @@ fun TestConfigurationBuilder.commonConfigurationForNativeFirstStageUpToSerializa
         )
     }
 
-    facadeStep(frontendToIrConverter)
+    facadeStep(::Fir2IrCliNativeFacade)
+    irHandlersStep()
 
-    facadeStep(irPreSerializationLoweringFacade)
+    facadeStep(::NativePreSerializationLoweringCliFacade)
+    loweredIrHandlersStep()
 }
