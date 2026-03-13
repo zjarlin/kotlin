@@ -1,3 +1,4 @@
+// `import A.bar` is not properly handled by package renaming in android tests generator
 // IGNORE_BACKEND: ANDROID
 // Issue: KT-35904
 

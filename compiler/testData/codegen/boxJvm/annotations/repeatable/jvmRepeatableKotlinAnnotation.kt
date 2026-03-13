@@ -7,7 +7,6 @@
 // STDLIB_JDK8
 
 // java.lang.NoSuchMethodError: java.lang.Class.getAnnotationsByType
-// IGNORE_BACKEND: ANDROID
 
 @JvmRepeatable(As::class)
 annotation class A(val value: String)

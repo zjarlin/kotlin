@@ -5,7 +5,6 @@
 // class file with a min api below 30.
 //
 // See: https://source.android.com/devices/tech/dalvik/dex-format#simplename
-// IGNORE_BACKEND: ANDROID
 
 fun `method with spaces`(): String {
     data class C(val s: String = "OK")

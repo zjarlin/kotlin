@@ -2,7 +2,7 @@
 // IGNORE_BACKEND: ANDROID
 // WITH_STDLIB
 
-// For some reason, the tests fails on Android. Might be caused by obfuscation.
+// The test fails for android because the test is moved to another package
 
 class C<T> {
     open inner class I1

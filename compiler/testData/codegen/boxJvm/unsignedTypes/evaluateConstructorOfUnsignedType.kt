@@ -2,7 +2,6 @@
 // TARGET_BACKEND: JVM
 
 // TODO: it's not clear why compilation fails for Android
-// IGNORE_BACKEND: ANDROID
 
 @file:Suppress("INVISIBLE_MEMBER", "INVISIBLE_REFERENCE", "ARGUMENT_TYPE_MISMATCH")
 
