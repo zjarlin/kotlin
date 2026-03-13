@@ -802,7 +802,7 @@ class BodyGenerator(
         if (call.symbol == wasmSymbols.wasmCallableReferenceId) {
             val fqName = (call.arguments[0] as? IrConst)?.value as? String
                 ?: error("wasmCallableReferenceId intrinsic requires a constant string argument")
-            body.buildConstI32Symbol(serviceCodegenContext.referenceCallableReferenceId(fqName), location)
+            body.buildConstI32Symbol(linkerDataContext.referenceCallableReferenceId(fqName), location)
             return
         }
 
