@@ -1,5 +1,5 @@
 @kotlin.jvm.JvmRecord()
-public final class MyRec /* pkg.MyRec*/ {
+public final class MyRec /* pkg.MyRec*/ extends java.lang.Record {
   @org.jetbrains.annotations.NotNull()
   private final @org.jetbrains.annotations.NotNull() java.lang.String name;
 
