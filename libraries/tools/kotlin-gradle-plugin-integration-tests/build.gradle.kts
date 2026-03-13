@@ -15,21 +15,21 @@ plugins {
 
 testsJar()
 
-// Configuration to resolve Kover JVM agent for TestKit coverage collection
-val koverAgent: Configuration by configurations.creating {
+// Configuration to resolve JaCoCo agent for TestKit coverage collection
+val jacocoAgent: Configuration by configurations.creating {
     isCanBeConsumed = false
     isCanBeResolved = true
 }
 
-// Configuration to resolve Kover CLI for generating reports
-val koverCli: Configuration by configurations.creating {
+// Configuration to resolve JaCoCo CLI for generating reports
+val jacocoCli: Configuration by configurations.creating {
     isCanBeConsumed = false
     isCanBeResolved = true
 }
 
 dependencies {
-    koverAgent(libs.jacoco.agent) { artifact { classifier = "runtime" } }
-    koverCli(libs.kotlinx.kover.cli)
+    jacocoAgent(libs.jacoco.agent) { artifact { classifier = "runtime" } }
+    jacocoCli(libs.jacoco.cli) { artifact { classifier = "nodeps" } }
 }
 
 kotlin {
@@ -449,20 +449,20 @@ tasks.withType<Test>().configureEach {
     systemProperty("composeSnapshotVersion", composeRuntimeSnapshot.versions.snapshot.version.get())
     systemProperty("composeSnapshotId", composeRuntimeSnapshot.versions.snapshot.id.get())
 
-    // Kover agent configuration for TestKit coverage collection
+    // JaCoCo agent configuration for TestKit coverage collection
     val koverEnabled = project.providers.gradleProperty("kover.enabled").orNull?.toBoolean() ?: false
     systemProperty("koverEnabled", koverEnabled)
 
     if (koverEnabled) {
-        val koverAgentJar = koverAgent.singleFile
-        val koverOutputDir = layout.buildDirectory.dir("kover/testkit")
+        val jacocoAgentJar = jacocoAgent.singleFile
+        val jacocoOutputDir = layout.buildDirectory.dir("kover/testkit")
 
-        inputs.files(koverAgent)
+        inputs.files(jacocoAgent)
 
         doFirst {
-            koverOutputDir.get().asFile.mkdirs()
-            systemProperty("koverAgentJar", koverAgentJar.absolutePath)
-            systemProperty("koverOutputDir", koverOutputDir.get().asFile.absolutePath)
+            jacocoOutputDir.get().asFile.mkdirs()
+            systemProperty("koverAgentJar", jacocoAgentJar.absolutePath)
+            systemProperty("koverOutputDir", jacocoOutputDir.get().asFile.absolutePath)
         }
     }
 
@@ -589,7 +589,7 @@ tasks.withType<Test>().configureEach {
 excludeGradleEmbeddedStdlibFromTestTasksRuntimeClasspath()
 
 /**
- * Configuration for Kover report generation tasks.
+ * Configuration for JaCoCo report generation tasks.
  */
 class KoverReportConfig(
     val reportType: String,
@@ -644,7 +644,7 @@ fun TaskContainer.registerKoverReportTask(
         onlyIf {
             if (config.reportFiles.get().isEmpty()) {
                 logger.lifecycle(
-                    "Skipping $taskName: no Kover .exec reports found in " +
+                    "Skipping $taskName: no JaCoCo .exec reports found in " +
                             config.inputDirs.joinToString(" or ") { it.get().asFile.absolutePath }
                 )
                 false
@@ -653,14 +653,14 @@ fun TaskContainer.registerKoverReportTask(
             }
         }
 
-        classpath(koverCli)
-        mainClass = "kotlinx.kover.cli.MainKt"
+        classpath(jacocoCli)
+        mainClass = "org.jacoco.cli.internal.Main"
 
         val classSubDirs = providers.provider {
             classesDirs.flatMap { dir ->
                 dir.get().asFile.listFiles()
                     ?.filter { it.isDirectory }
-                    ?.filterNot { it.name in setOf("functionalTest", "test", "testFixtures") }
+                    ?.filter { it.name in setOf("common") }
                     .orEmpty()
             }
         }
@@ -678,7 +678,7 @@ fun TaskContainer.registerKoverReportTask(
                     add(dir.absolutePath)
                 }
                 sourceDirs.forEach { src ->
-                    add("--src")
+                    add("--sourcefiles")
                     add(src.absolutePath)
                 }
                 add("--${config.reportType}")
@@ -697,14 +697,14 @@ fun TaskContainer.registerKoverReportTask(
 
 val koverCustomFunctionalHtmlReport = tasks.registerKoverReportTask(
     taskName = "koverCustomFunctionalHtmlReport",
-    description = "Generate HTML coverage report for functional tests using kover-cli",
+    description = "Generate HTML coverage report for functional tests using jacoco-cli",
     config = KoverReportConfig(
         reportType = "html",
         reportDir = layout.buildDirectory.file("reports/kover/html/functional"),
         reportFiles = functionalKoverReportFiles,
         inputDirs = listOf(functionalTestReportsDir),
-        extraArgs = listOf("--title", "Kotlin Gradle Plugin Functional Tests Coverage"),
-        reportMessage = "Kover functional HTML report generated at: ${
+        extraArgs = listOf("--name", "Kotlin Gradle Plugin Functional Tests Coverage"),
+        reportMessage = "JaCoCo functional HTML report generated at: ${
             layout.buildDirectory.dir("reports/kover/html/functional").get().asFile.absolutePath
         }/index.html",
     ),
@@ -712,14 +712,14 @@ val koverCustomFunctionalHtmlReport = tasks.registerKoverReportTask(
 
 val koverCustomIntegrationHtmlReport = tasks.registerKoverReportTask(
     taskName = "koverCustomIntegrationHtmlReport",
-    description = "Generate HTML coverage report for integration tests using kover-cli",
+    description = "Generate HTML coverage report for integration tests using jacoco-cli",
     config = KoverReportConfig(
         reportType = "html",
         reportDir = layout.buildDirectory.file("reports/kover/html/integration"),
         reportFiles = integrationKoverReportFiles,
         inputDirs = listOf(integrationTestReportsDir),
-        extraArgs = listOf("--title", "Kotlin Gradle Plugin Integration Tests Coverage"),
-        reportMessage = "Kover integration HTML report generated at: ${
+        extraArgs = listOf("--name", "Kotlin Gradle Plugin Integration Tests Coverage"),
+        reportMessage = "JaCoCo integration HTML report generated at: ${
             layout.buildDirectory.dir("reports/kover/html/integration").get().asFile.absolutePath
         }/index.html",
     ),
@@ -727,14 +727,14 @@ val koverCustomIntegrationHtmlReport = tasks.registerKoverReportTask(
 
 val koverCustomCombinedHtmlReport = tasks.registerKoverReportTask(
     taskName = "koverCustomCombinedHtmlReport",
-    description = "Generate HTML coverage report for functional and integration tests using kover-cli",
+    description = "Generate HTML coverage report for functional and integration tests using jacoco-cli",
     config = KoverReportConfig(
         reportType = "html",
         reportDir = layout.buildDirectory.file("reports/kover/html/combined"),
         reportFiles = combinedKoverReportFiles,
         inputDirs = listOf(functionalTestReportsDir, integrationTestReportsDir),
-        extraArgs = listOf("--title", "Kotlin Gradle Plugin Functional and Integration Tests Coverage"),
-        reportMessage = "Kover combined HTML report generated at: ${
+        extraArgs = listOf("--name", "Kotlin Gradle Plugin Functional and Integration Tests Coverage"),
+        reportMessage = "JaCoCo combined HTML report generated at: ${
             layout.buildDirectory.dir("reports/kover/html/combined").get().asFile.absolutePath
         }/index.html",
     ),
@@ -742,7 +742,7 @@ val koverCustomCombinedHtmlReport = tasks.registerKoverReportTask(
 
 tasks.register("koverCustomHtmlReport") {
     group = KGP_TEST_TASKS_GROUP
-    description = "Generate functional, integration, and combined HTML coverage reports from Kover data using kover-cli"
+    description = "Generate functional, integration, and combined HTML coverage reports using jacoco-cli"
 
     dependsOn(
         koverCustomFunctionalHtmlReport,
@@ -753,13 +753,13 @@ tasks.register("koverCustomHtmlReport") {
 
 tasks.registerKoverReportTask(
     taskName = "koverCustomXmlReport",
-    description = "Generate XML coverage report from Kover TestKit data using kover-cli",
+    description = "Generate XML coverage report using jacoco-cli",
     config = KoverReportConfig(
         reportType = "xml",
         reportDir = layout.buildDirectory.file("reports/kover/report.xml"),
         reportFiles = combinedKoverReportFiles,
         inputDirs = listOf(functionalTestReportsDir, integrationTestReportsDir),
-        reportMessage = "Kover XML report generated at: ${
+        reportMessage = "JaCoCo XML report generated at: ${
             layout.buildDirectory.file("reports/kover/report.xml").get().asFile.absolutePath
         }",
     ),

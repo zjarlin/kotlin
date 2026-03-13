@@ -11,7 +11,7 @@ plugins {
     id("asm-deprecating-transformer")
     id("project-tests-convention")
     `java-test-fixtures`
-    alias(libs.plugins.kotlinx.kover)
+    jacoco
 }
 
 repositories {
@@ -712,11 +712,14 @@ kotlin {
 }
 
 val koverEnabled = project.properties.getOrDefault("kover.enabled", false).toString().toBoolean()
-kover {
-    currentProject {
-        instrumentation {
-            disabledForAll = !koverEnabled
-        }
+
+jacoco {
+    toolVersion = libs.versions.jacoco.get()
+}
+
+tasks.withType<Test>().configureEach {
+    extensions.configure<JacocoTaskExtension> {
+        isEnabled = koverEnabled
+        destinationFile = layout.buildDirectory.dir("kover/bin-reports").get().file("${this@configureEach.name}.exec").asFile
     }
-    useJacoco()
 }
