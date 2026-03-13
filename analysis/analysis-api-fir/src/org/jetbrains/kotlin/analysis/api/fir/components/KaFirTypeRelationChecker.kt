@@ -13,9 +13,7 @@ import org.jetbrains.kotlin.analysis.api.fir.utils.isSubclassOf
 import org.jetbrains.kotlin.analysis.api.impl.base.components.KaBaseTypeRelationChecker
 import org.jetbrains.kotlin.analysis.api.lifetime.assertIsValidAndAccessible
 import org.jetbrains.kotlin.analysis.api.lifetime.withValidityAssertion
-import org.jetbrains.kotlin.analysis.api.symbols.KaCallableSymbol
 import org.jetbrains.kotlin.analysis.api.symbols.KaClassLikeSymbol
-import org.jetbrains.kotlin.analysis.api.symbols.receiverType
 import org.jetbrains.kotlin.analysis.api.types.KaType
 import org.jetbrains.kotlin.fir.declarations.fullyExpandedClass
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
@@ -123,17 +121,5 @@ internal class KaFirTypeRelationChecker(
             this,
             superclassType,
         )
-    }
-
-    override fun KaCallableSymbol.canBeCalledAsExtensionOn(receiverType: KaType): Boolean = withValidityAssertion {
-        with(analysisSession) {
-            if (!this@canBeCalledAsExtensionOn.isExtension) {
-                return false
-            }
-            val expectedReceiverType = this@canBeCalledAsExtensionOn.receiverType
-                ?: error("Extension callable must have a receiver")
-
-            return createUnificationSubstitutor(listOf(receiverType to expectedReceiverType), isStrict = true) != null
-        }
     }
 }
