@@ -647,7 +647,6 @@ class WasmDeserializer(inputStream: InputStream, private val skipLocalNames: Boo
         definedGlobalClassITables = deserializeGlobalClassITables(),
         definedRttiGlobal = deserializeGlobalRtti(),
         definedRttiSuperType = deserializeRttiSupertype(),
-        wasmReferencedFunctions = deserializeWasmReferencedFunctions(),
     )
 
     fun deserializeCompiledLinkerDataFragment() = WasmCompiledLinkerDataFileFragment(
@@ -667,6 +666,7 @@ class WasmDeserializer(inputStream: InputStream, private val skipLocalNames: Boo
         classAssociatedObjectsInstanceGetters = deserializeClassAssociatedObjectInstanceGetters(),
         objectInstanceFieldInitializers = deserializeList(::deserializeIdSignature),
         nonConstantFieldInitializers = deserializeList(::deserializeIdSignature),
+        wasmReferencedFunctions = deserializeWasmReferencedFunctions(),
     )
 
     private fun deserializeDefinedFunctions() = deserializeMap(::deserializeIdSignature, ::deserializeFunction)

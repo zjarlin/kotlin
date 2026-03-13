@@ -184,7 +184,7 @@ class WasmCompiledModuleFragment(
         createAndBindSpecialITableTypes(definedDeclarations)
         createAndBindRttiTypeDeclaration(definedDeclarations)
 
-        val elements = getWasmForwardReferencedDeclarations(definedDeclarations)
+        val elements = getUsedAsWasmRawFunctionReference(definedDeclarations)
 
         createAndExportServiceFunctions(
             definedDeclarations = definedDeclarations,
@@ -402,10 +402,10 @@ class WasmCompiledModuleFragment(
         definedDeclarations.gcTypes[Synthetics.GcTypes.rttiType.value] = rttiTypeDeclaration
     }
 
-    private fun getWasmForwardReferencedDeclarations(definedDeclarations: DefinedDeclarationsResolver) = mutableListOf<WasmElement>().apply {
+    private fun getUsedAsWasmRawFunctionReference(definedDeclarations: DefinedDeclarationsResolver) = mutableListOf<WasmElement>().apply {
         // WebAssembly requires functions used for value via ref.func to be forward declared.
-        wasmCompiledFileFragments.forEach { fragment ->
-            addAll(fragment.definedDeclarations.wasmReferencedFunctions.map { key ->
+        forEachLinkerData { linkerData ->
+            addAll(linkerData.wasmReferencedFunctions.map { key ->
                 WasmElement(
                     type = WasmFuncRef,
                     values = listOf(WasmTable.Value.Function(definedDeclarations.resolve(FuncSymbol(key)))),

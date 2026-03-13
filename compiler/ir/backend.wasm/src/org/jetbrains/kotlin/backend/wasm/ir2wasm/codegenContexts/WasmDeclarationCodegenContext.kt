@@ -52,11 +52,6 @@ open class WasmDeclarationCodegenContext(
         }
     }
 
-    fun referenceFunctionWasmReference(irFunction: IrFunctionSymbol): FuncSymbol {
-        wasmFileFragment.wasmReferencedFunctions.add(irFunction.getReferenceKey())
-        return referenceFunction(irFunction)
-    }
-
     open fun referenceFunction(irFunction: IrFunctionSymbol): FuncSymbol =
         FuncSymbol(irFunction.getReferenceKey())
 

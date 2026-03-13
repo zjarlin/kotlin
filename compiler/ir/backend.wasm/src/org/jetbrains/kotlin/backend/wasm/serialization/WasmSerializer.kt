@@ -93,7 +93,6 @@ class WasmSerializer(outputStream: OutputStream) {
         serializeDefinedGlobals(definedGlobalClassITables)
         serializeDefinedGlobals(definedRttiGlobal)
         serializeMap(definedRttiSuperType, ::serializeIdSignature, ::serializeClassSuperType)
-        serializeSet(wasmReferencedFunctions, ::serializeIdSignature)
     }
 
     fun serializeCompiledLinkerData(linkerData: WasmCompiledLinkerDataFileFragment) = with(linkerData) {
@@ -113,6 +112,7 @@ class WasmSerializer(outputStream: OutputStream) {
         serializeList(classAssociatedObjectsInstanceGetters, ::serializeClassAssociatedObjects)
         serializeList(objectInstanceFieldInitializers, ::serializeIdSignature)
         serializeList(nonConstantFieldInitializers, ::serializeIdSignature)
+        serializeSet(wasmReferencedFunctions, ::serializeIdSignature)
     }
 
     private fun serializeWasmFunction(func: WasmFunction) =
