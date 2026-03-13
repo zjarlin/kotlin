@@ -16,16 +16,17 @@
 
 package org.jetbrains.kotlin.android.tests;
 
-import junit.framework.TestCase;
-
 import java.lang.reflect.Method;
 
-public class AbstractCodegenTestCaseOnAndroid extends TestCase {
+public class AbstractCodegenTestCaseOnAndroid {
 
     protected void invokeBoxMethod(Class clazz, String filePath, String expectedResult) throws Exception {
         try {
             Method method = clazz.getMethod("box");
-            assertEquals(expectedResult, method.invoke(null));
+            Object actual = method.invoke(null);
+            if (!expectedResult.equals(actual)) {
+                throw new AssertionError("Expected '" + expectedResult + "', actual='" + actual + "'");
+            }
         }
         catch (Throwable e) {
             throw new RuntimeException("File: " + filePath, e);
