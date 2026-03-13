@@ -222,12 +222,7 @@ fun compileIrFile(
         // Multiple files may create classes with the same structure (e.g., Function1_bound1_I),
         // and we want to deduplicate them to a single canonical set of definitions.
         if (it is IrClass && it.origin == WebCallableReferenceLowering.FUNCTION_REFERENCE_IMPL) {
-            val equivalenceKey = it.name.asString()
-            linkerDataContext.addEquivalentGcType(equivalenceKey, it.symbol)
-            linkerDataContext.addEquivalentVTableGcType(equivalenceKey, it.symbol)
-            linkerDataContext.addEquivalentRttiGlobal(equivalenceKey, it.symbol)
-            linkerDataContext.addEquivalentVTableGlobal(equivalenceKey, it.symbol)
-            linkerDataContext.addEquivalentClassITableGlobal(equivalenceKey, it.symbol)
+            linkerDataContext.addEquivalentClass(it.name.asString(), it.symbol)
         }
     }
 
