@@ -23,12 +23,6 @@ open class WasmTypeCodegenContext(
     fun getDeclarationTag(declaration: IrDeclaration): String =
         declaration.symbol.getReferenceKey().toString()
 
-    private fun getFunctionTypeSignature(wasmFunctionType: WasmFunctionType): IdSignature {
-        val params = wasmFunctionType.parameterTypes.joinToString("_")
-        val results = wasmFunctionType.resultTypes.joinToString("_")
-        return IdSignature.CommonSignature("__SYNTHETIC__", "wasm_func_type_\$${params}_\$${results}", null, 0, null)
-    }
-
     fun defineGcType(irClass: IrClassSymbol, wasmType: WasmTypeDeclaration) {
         if (wasmFileFragment.definedGcTypes.put(irClass.getReferenceKey(), wasmType) != null) {
             redefinitionError(irClass.getReferenceKey(), "GcTypes")
