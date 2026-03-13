@@ -7,8 +7,6 @@ package org.jetbrains.kotlin.analysis.test.data.manager
 
 import org.jetbrains.kotlin.analysis.test.data.manager.ManagedTestAssertions.handleMissingFile
 import org.jetbrains.kotlin.analysis.test.data.manager.ManagedTestAssertions.isGoldenTest
-import org.jetbrains.kotlin.analysis.test.data.manager.ManagedTestAssertions.normalizeContent
-import org.jetbrains.kotlin.analysis.test.data.manager.ManagedTestAssertions.trackUpdatedPaths
 import org.jetbrains.kotlin.analysis.test.data.manager.ManagedTestAssertions.updatedTestDataPaths
 import org.jetbrains.kotlin.test.util.convertLineSeparators
 import org.jetbrains.kotlin.test.util.trimTrailingWhitespacesAndAddNewlineAtEOF
@@ -102,6 +100,7 @@ object ManagedTestAssertions {
      * @param variantChain chain of variant identifiers from [ManagedTest.variantChain]
      * @param extension file extension for expected files (e.g., ".txt")
      * @param mode test data manager mode (defaults to [TestDataManagerMode.currentMode])
+     * @param sanitizer optional sanitizer, applied to both actual and expected content.
      * @throws AssertionFailedError on mismatch, missing file, or redundant file
      */
     fun assertEqualsToTestDataFile(
@@ -110,7 +109,8 @@ object ManagedTestAssertions {
         variantChain: TestVariantChain,
         extension: String,
         mode: TestDataManagerMode = TestDataManagerMode.currentMode,
-    ): Unit = context(TestDataContext.build(testDataPath, variantChain, extension, mode)) {
+        sanitizer: (String) -> String = { it },
+    ): Unit = context(TestDataContext.build(testDataPath, variantChain, extension, mode, sanitizer)) {
         assertEqualsToTestDataFile(actual)
     }
 
@@ -121,7 +121,7 @@ object ManagedTestAssertions {
             return
         }
 
-        val normalizedActual = normalizeContent(actual)
+        val normalizedActual = normalizeContent(actual, context.sanitizer)
 
         // Find first existing file to compare against
         val expectedFile = context.readTargetFile
@@ -133,7 +133,7 @@ object ManagedTestAssertions {
         }
 
         val expectedContent = expectedFile.readText()
-        val normalizedExpected = normalizeContent(expectedContent)
+        val normalizedExpected = normalizeContent(expectedContent, context.sanitizer)
 
         if (normalizedActual != normalizedExpected) {
             handleMismatch(normalizedActual, expectedContent)
@@ -165,8 +165,8 @@ object ManagedTestAssertions {
         // Find the next existing file after writeTargetFile (less specific)
         val nextExistingFile = context.fallbackFile ?: return
 
-        val writeTargetContent = normalizeContent(writeTargetFile.readText())
-        val nextContent = normalizeContent(nextExistingFile.readText())
+        val writeTargetContent = normalizeContent(writeTargetFile.readText(), context.sanitizer)
+        val nextContent = normalizeContent(nextExistingFile.readText(), context.sanitizer)
 
         if (writeTargetContent == nextContent) {
             if (isModificationAllowed) update {
@@ -292,6 +292,6 @@ object ManagedTestAssertions {
     private fun preserveEofNewline(normalizedContent: String, existingContent: String): String =
         if (!existingContent.endsWith("\n")) normalizedContent.trimEnd('\n') else normalizedContent
 
-    internal fun normalizeContent(content: String): String =
-        content.trim().convertLineSeparators().trimTrailingWhitespacesAndAddNewlineAtEOF()
+    internal fun normalizeContent(content: String, sanitizer: (String) -> String): String =
+        content.trim().convertLineSeparators().trimTrailingWhitespacesAndAddNewlineAtEOF().let(sanitizer)
 }

@@ -22,10 +22,7 @@ import org.jetbrains.kotlin.analysis.test.framework.AnalysisApiTestDirectives
 import org.jetbrains.kotlin.analysis.test.framework.TestWithDisposable
 import org.jetbrains.kotlin.analysis.test.framework.projectStructure.KtTestModule
 import org.jetbrains.kotlin.analysis.test.framework.projectStructure.ktTestModuleStructure
-import org.jetbrains.kotlin.analysis.test.framework.services.ExpressionMarkerProvider
-import org.jetbrains.kotlin.analysis.test.framework.services.ExpressionMarkersSourceFilePreprocessor
-import org.jetbrains.kotlin.analysis.test.framework.services.environmentManager
-import org.jetbrains.kotlin.analysis.test.framework.services.expressionMarkerProvider
+import org.jetbrains.kotlin.analysis.test.framework.services.*
 import org.jetbrains.kotlin.analysis.test.framework.services.libraries.TestModuleCompiler
 import org.jetbrains.kotlin.analysis.test.framework.test.configurators.AnalysisApiMode
 import org.jetbrains.kotlin.analysis.test.framework.test.configurators.AnalysisApiTestConfigurator
@@ -302,7 +299,9 @@ abstract class AbstractAnalysisApiBasedTest : TestWithDisposable(), ManagedTest 
      * If no variants are specified, or if no variant files exist, the function compares [actual] against the non-variant (default)
      * test output file.
      *
-     * If none of the test output files exist, the function creates an output file, writes the content of [actual] to it, and throws
+     * Before comparing [actual] against the content of test files, applies [sanitizer] to [actual] and the text of the files.
+     *
+     * If none of the test output files exist, the function creates an output file, writes the sanitized content of [actual] to it, and throws
      * an exception.
      *
      * If a [subdirectoryName] is specified, the test output file will be resolved in the given subdirectory, instead of as a sibling of the
@@ -364,6 +363,7 @@ abstract class AbstractAnalysisApiBasedTest : TestWithDisposable(), ManagedTest 
         extension: String = ".txt",
         subdirectoryName: String? = null,
         variantChain: TestVariantChain = this.variantChain,
+        sanitizer: (String) -> String = testServices.testOutputSanitizerOrDefault
     ) {
         val resolvedPath = if (subdirectoryName != null) {
             testDataPath.resolveSibling(subdirectoryName).resolve(testDataPath.fileName)
@@ -376,6 +376,7 @@ abstract class AbstractAnalysisApiBasedTest : TestWithDisposable(), ManagedTest 
             actual = actual,
             variantChain = variantChain,
             extension = extension,
+            sanitizer = sanitizer,
         )
     }
 
