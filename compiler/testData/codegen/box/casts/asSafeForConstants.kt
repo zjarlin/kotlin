@@ -1,5 +1,7 @@
 // TODO: muted automatically, investigate should it be ran for JS or not
 // IGNORE_BACKEND: JS_IR, JS_IR_ES6
+// DIAGNOSTICS: -CAST_NEVER_SUCCEEDS_ERROR
+// IGNORE_FIR_DIAGNOSTICS
 
 fun box(): String {
     if ((1 as? Int) == null) return "fail 1"

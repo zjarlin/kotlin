@@ -26,6 +26,8 @@ val <K> FlowCollector<K>.foo5: K get() = null as K
 class Foo6
 
 class Foo7<T>
+
+@Suppress("CAST_NEVER_SUCCEEDS_ERROR")
 fun foo7() = null as Foo7<Int>
 
 interface FlowCollector<in T> {}
