@@ -757,8 +757,8 @@ private fun MutableList<String>.addKoverAgentIfEnabled() {
     val koverAgentJar = System.getProperty("koverAgentJar") ?: return
     val koverOutputDir = System.getProperty("koverOutputDir") ?: return
 
-//    val workerId = System.getProperty("org.gradle.test.worker", "0")
-    val reportFile = File(File(koverOutputDir), "gradle-daemon.exec")
+    val workerId = System.getProperty("org.gradle.test.worker", "0")
+    val reportFile = File(File(koverOutputDir), "gradle-daemon-$workerId.exec")
     add("-javaagent:$koverAgentJar=destfile=${reportFile.absolutePath},append=true")
 }
 
