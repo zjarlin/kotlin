@@ -259,6 +259,28 @@ class UuidTest {
     }
 
     @Test
+    fun lexicalOrder() {
+        val maxUuid = Uuid.parse(uuidStringMax)
+
+        // TODO: Once LEXICAL_ORDER is dropped, test Uuid.compareTo directly instead
+        @Suppress("DEPRECATION_ERROR")
+        for (lexicalOrder in listOf(Uuid.LEXICAL_ORDER, naturalOrder())) {
+            for (id in listOf(uuid, Uuid.NIL, maxUuid)) {
+                assertEquals(0, lexicalOrder.compare(id, id), id.toString())
+            }
+
+            assertTrue(lexicalOrder.compare(Uuid.NIL, uuid) < 0)
+            assertTrue(lexicalOrder.compare(Uuid.NIL, maxUuid) < 0)
+
+            assertTrue(lexicalOrder.compare(uuid, Uuid.NIL) > 0)
+            assertTrue(lexicalOrder.compare(uuid, maxUuid) < 0)
+
+            assertTrue(lexicalOrder.compare(maxUuid, Uuid.NIL) > 0)
+            assertTrue(lexicalOrder.compare(maxUuid, uuid) > 0)
+        }
+    }
+
+    @Test
     fun toLongs() {
         val onceInPlace: Boolean
         val version = uuid.toLongs { mostSignificantBits, leastSignificantBits ->

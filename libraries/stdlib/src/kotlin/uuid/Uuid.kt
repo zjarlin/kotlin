@@ -430,8 +430,6 @@ public class Uuid private constructor(
          * @see Uuid.parse
          * @sample samples.uuid.Uuids.parseOrNull
          */
-        @SinceKotlin("2.3")
-        @ExperimentalUuidApi
         public fun parseOrNull(uuidString: String): Uuid? {
             return when (uuidString.length) {
                 UUID_HEX_DASH_LENGTH -> parseHexDashOrNull(uuidString)
@@ -491,8 +489,6 @@ public class Uuid private constructor(
          * @see Uuid.parseHexDash
          * @sample samples.uuid.Uuids.parseHexDashOrNull
          */
-        @SinceKotlin("2.3")
-        @ExperimentalUuidApi
         public fun parseHexDashOrNull(hexDashString: String): Uuid? {
             if (hexDashString.length != UUID_HEX_DASH_LENGTH) return null
             return uuidParseHexDashOrNull(hexDashString)
@@ -540,8 +536,6 @@ public class Uuid private constructor(
          * @see Uuid.parseHex
          * @sample samples.uuid.Uuids.parseHexOrNull
          */
-        @SinceKotlin("2.3")
-        @ExperimentalUuidApi
         public fun parseHexOrNull(hexString: String): Uuid? {
             if (hexString.length != UUID_HEX_LENGTH) return null
             return uuidParseHexOrNull(hexString)
@@ -584,7 +578,6 @@ public class Uuid private constructor(
          * @see Uuid.generateV4
          * @sample samples.uuid.Uuids.random
          */
-        @OptIn(ExperimentalUuidApi::class)
         public fun random(): Uuid = generateV4()
 
         /**
@@ -621,8 +614,6 @@ public class Uuid private constructor(
          *
          * @sample samples.uuid.Uuids.v4
          */
-        @SinceKotlin("2.3")
-        @ExperimentalUuidApi
         public fun generateV4(): Uuid = secureRandomUuid()
 
         /**
@@ -771,8 +762,9 @@ public class Uuid private constructor(
          * a.toString().compareTo(b.toString())
          * ```
          */
+        @ExperimentalUuidApi
         @Deprecated("Use naturalOrder<Uuid>() instead", ReplaceWith("naturalOrder<Uuid>()", imports = ["kotlin.comparisons.naturalOrder"]))
-        @DeprecatedSinceKotlin(warningSince = "2.1", hiddenSince = "2.4")
+        @DeprecatedSinceKotlin(warningSince = "2.1", errorSince = "2.4")
         public val LEXICAL_ORDER: Comparator<Uuid>
             get() = naturalOrder()
     }
@@ -907,7 +899,6 @@ internal inline fun uuidParseHexDashCommonImpl(
 // Implement differently in JS to avoid bitwise operations with Longs
 internal expect fun uuidParseHex(hexString: String): Uuid
 
-@ExperimentalUuidApi
 internal expect fun uuidParseHexOrNull(hexString: String): Uuid?
 
 internal fun uuidParseHexCommonImpl(hexString: String): Uuid {
@@ -916,7 +907,6 @@ internal fun uuidParseHexCommonImpl(hexString: String): Uuid {
     }
 }
 
-@ExperimentalUuidApi
 internal fun uuidParseHexOrNullCommonImpl(hexString: String): Uuid? {
     return uuidParseHexCommonImpl(hexString) { _, _, _ ->
         return null
