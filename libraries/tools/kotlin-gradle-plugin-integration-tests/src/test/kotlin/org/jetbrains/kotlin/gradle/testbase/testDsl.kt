@@ -747,15 +747,19 @@ private fun collectGradleJvmOptions(
         add("-agentlib:jdwp=transport=dt_socket,server=n,suspend=n,address=${EnableGradleDebug.LOOPBACK_IP}:${EnableGradleDebug.PORT_FOR_DEBUGGING_KGP_IT_WITH_ENVS}")
     }
 
-    // JaCoCo agent for coverage collection in Gradle TestKit tests
+    addKoverAgentIfEnabled()
+}
+
+private fun MutableList<String>.addKoverAgentIfEnabled() {
     val koverEnabled = System.getProperty("koverEnabled").toString().toBoolean()
-    val koverAgentJar = System.getProperty("koverAgentJar")
-    val koverOutputDir = System.getProperty("koverOutputDir")
-    if (koverEnabled && koverAgentJar != null && koverOutputDir != null) {
-        val koverDir = File(koverOutputDir)
-        val reportFile = File(koverDir, "gradle-daemon-${System.currentTimeMillis()}.exec")
-        add("-javaagent:$koverAgentJar=destfile=${reportFile.absolutePath},append=true")
-    }
+    if (!koverEnabled) return
+
+    val koverAgentJar = System.getProperty("koverAgentJar") ?: return
+    val koverOutputDir = System.getProperty("koverOutputDir") ?: return
+
+//    val workerId = System.getProperty("org.gradle.test.worker", "0")
+    val reportFile = File(File(koverOutputDir), "gradle-daemon.exec")
+    add("-javaagent:$koverAgentJar=destfile=${reportFile.absolutePath},append=true")
 }
 
 private fun collectKotlinJvmArgs(
