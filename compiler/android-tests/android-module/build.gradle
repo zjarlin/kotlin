@@ -36,17 +36,6 @@ android {
         }
     }
 
-    packagingOptions {
-        // Exclude license files that collide between JUnit 5 modules
-        resources {
-            excludes += "/META-INF/LICENSE.md"
-            excludes += "/META-INF/LICENSE-notice.md"
-            // Also exclude the platform properties if they are already in the classpath
-            // or merge them if you have multiple property files.
-            pickFirsts += "junit-platform.properties"
-        }
-    }
-
     testOptions {
         resultsDir = "build/test/results"
     }
