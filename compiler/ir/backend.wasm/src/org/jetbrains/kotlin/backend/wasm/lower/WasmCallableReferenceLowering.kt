@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.backend.common.lower.DeclarationIrBuilder
 import org.jetbrains.kotlin.backend.common.lower.VariableRemapper
 import org.jetbrains.kotlin.backend.common.lower.createIrBuilder
 import org.jetbrains.kotlin.backend.common.lower.declarationsAtFunctionReferenceLowering
+import org.jetbrains.kotlin.backend.common.serialization.cityHash64
 import org.jetbrains.kotlin.backend.wasm.WasmBackendContext
 import org.jetbrains.kotlin.backend.wasm.ic.IrFactoryImplForWasmIC
 import org.jetbrains.kotlin.ir.backend.js.lower.WebCallableReferenceLowering.Companion.FUNCTION_REFERENCE_IMPL
@@ -207,7 +208,7 @@ class WasmCallableReferenceLowering(val backendContext: WasmBackendContext) : Fi
                 listOf(
                     makeValueParameter("flags", context.irBuiltIns.intType),
                     makeValueParameter("arity", context.irBuiltIns.intType),
-                    makeValueParameter("id", context.irBuiltIns.intType),
+                    makeValueParameter("id", context.irBuiltIns.longType),
                     makeValueParameter("receiver", context.irBuiltIns.anyNType),
                     makeValueParameter("name", context.irBuiltIns.stringType),
                 )
@@ -238,10 +239,8 @@ class WasmCallableReferenceLowering(val backendContext: WasmBackendContext) : Fi
                         reference.getArity().toIrConst(context.irBuiltIns.intType)
                     }
                     "id" -> {
-                        // Use an intrinsic that will be resolved at link time for IC stability
-                        irCall(backendContext.wasmSymbols.wasmCallableReferenceId).apply {
-                            arguments[0] = irString(reference.getFqName(backendContext))
-                        }
+                        val hash = cityHash64(reference.getFqName(backendContext).encodeToByteArray()).toLong()
+                        hash.toIrConst(context.irBuiltIns.longType)
                     }
                     "receiver" -> {
                         // Use the temporary variable if provided, otherwise null

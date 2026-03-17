@@ -32,7 +32,7 @@ internal abstract class KFunctionImpl(val flags: Int, val arity: Int, val id: St
 }
 
 @UsedFromCompilerGeneratedCode
-internal abstract class KFunctionImplNew(val flags: Int, val arity: Int, val id: Int, val receiver: Any?, public val name: String) {
+internal abstract class KFunctionImplNew(val flags: Int, val arity: Int, val id: Long, val receiver: Any?, public val name: String) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         return other is KFunctionImplNew &&
@@ -45,7 +45,7 @@ internal abstract class KFunctionImplNew(val flags: Int, val arity: Int, val id:
     override fun hashCode(): Int {
         var result = flags
         result = 31 * result + arity
-        result = 31 * result + id
+        result = 31 * result + id.hashCode()
         result = 31 * result + receiver.hashCode()
         return result
     }

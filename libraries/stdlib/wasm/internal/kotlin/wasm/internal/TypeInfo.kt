@@ -94,12 +94,6 @@ internal fun <T> wasmIsInterface(obj: Any): Boolean =
 internal fun <T> wasmTypeId(): Long =
     implementedAsIntrinsic
 
-@Suppress("UNUSED_PARAMETER")
-@ExcludedFromCodegen
-@UsedFromCompilerGeneratedCode
-internal fun wasmCallableReferenceId(fqName: String): Int =
-    implementedAsIntrinsic
-
 @ExcludedFromCodegen
 @UsedFromCompilerGeneratedCode
 internal fun <T> wasmGetTypeRtti(): kotlin.wasm.internal.reftypes.structref =
