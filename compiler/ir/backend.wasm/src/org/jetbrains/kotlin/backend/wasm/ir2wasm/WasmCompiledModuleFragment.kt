@@ -847,11 +847,11 @@ class WasmCompiledModuleFragment(
         }
 
         rebindEquivalentFunctions(resolver.functions)
-        rebindEquivalentDeclarations(resolver.gcTypes) { it.equivalentClasses }
-        rebindEquivalentDeclarations(resolver.vTableGcTypes) { it.equivalentClasses }
-        rebindEquivalentDeclarations(resolver.globalRTTI) { it.equivalentClasses }
-        rebindEquivalentDeclarations(resolver.globalVTables) { it.equivalentClasses }
-        rebindEquivalentDeclarations(resolver.globalClassITables) { it.equivalentClasses }
+        rebindEquivalentDeclarations(resolver.gcTypes) { it.equivalentTypes }
+        rebindEquivalentDeclarations(resolver.vTableGcTypes) { it.equivalentTypes }
+        rebindEquivalentDeclarations(resolver.globalRTTI) { it.equivalentTypes }
+        rebindEquivalentDeclarations(resolver.globalVTables) { it.equivalentTypes }
+        rebindEquivalentDeclarations(resolver.globalClassITables) { it.equivalentTypes }
         bindUniqueJsFunNames()
         return resolver
     }

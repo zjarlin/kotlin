@@ -222,7 +222,7 @@ fun compileIrFile(
         // Multiple files may create classes with the same structure (e.g., Function1_bound1_I),
         // and we want to deduplicate them to a single canonical set of definitions.
         if (it is IrClass && it.origin == WebCallableReferenceLowering.FUNCTION_REFERENCE_IMPL) {
-            linkerDataContext.addEquivalentClass(it.name.asString(), it.symbol)
+            linkerDataContext.addEquivalentType(it.name.asString(), it.symbol)
         }
     }
 

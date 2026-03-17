@@ -79,8 +79,8 @@ open class WasmLinkerDataCodegenContext(
         wasmFileFragment.equivalentFunctions.add(key to function.getReferenceKey())
     }
 
-    open fun addEquivalentClass(key: String, klass: IrClassSymbol) {
-        wasmFileFragment.equivalentClasses.add(key to klass.getReferenceKey())
+    open fun addEquivalentType(key: String, klass: IrClassSymbol) {
+        wasmFileFragment.equivalentTypes.add(key to klass.getReferenceKey())
     }
 
     open fun addClassAssociatedObjects(klass: IrClassSymbol, associatedObjectsGetters: List<AssociatedObjectBySymbols>) {
