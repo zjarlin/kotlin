@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.test
 
+import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.konan.test.KlibSerializerNativeCliFacade
 import org.jetbrains.kotlin.konan.test.blackbox.support.NativeTestSupport.computeBlackBoxTestInstances
 import org.jetbrains.kotlin.konan.test.blackbox.support.NativeTestSupport.createTestRunSettings
@@ -18,12 +19,22 @@ import org.jetbrains.kotlin.konan.test.services.CInteropTestSkipper
 import org.jetbrains.kotlin.konan.test.services.DisabledNativeTestSkipper
 import org.jetbrains.kotlin.konan.test.services.FileCheckTestSkipper
 import org.jetbrains.kotlin.konan.test.services.sourceProviders.NativeLauncherAdditionalSourceProvider
-import org.jetbrains.kotlin.konan.test.suppressors.NativeTestsSuppressor
+import org.jetbrains.kotlin.test.backend.handlers.NoFirCompilationErrorsHandler
+import org.jetbrains.kotlin.test.backend.handlers.NoIrCompilationErrorsHandler
 import org.jetbrains.kotlin.test.builders.TwoPhaseTestConfigurationBuilder
+import org.jetbrains.kotlin.test.builders.configureFirHandlersStep
+import org.jetbrains.kotlin.test.builders.configureIrHandlersStep
+import org.jetbrains.kotlin.test.builders.configureLoweredIrHandlersStep
 import org.jetbrains.kotlin.test.builders.klibArtifactsHandlersStep
+import org.jetbrains.kotlin.test.directives.DiagnosticsDirectives.DIAGNOSTICS
+import org.jetbrains.kotlin.test.directives.LanguageSettingsDirectives.LANGUAGE
+import org.jetbrains.kotlin.test.directives.LanguageSettingsDirectives.OPT_IN
 import org.jetbrains.kotlin.test.frontend.fir.FirMetaInfoDiffSuppressor
+import org.jetbrains.kotlin.test.frontend.fir.handlers.FirDiagnosticsHandler
 import org.jetbrains.kotlin.test.model.ArtifactKinds
+import org.jetbrains.kotlin.test.services.BatchingPackageInserter
 import org.jetbrains.kotlin.test.services.CompilationStage
+import org.jetbrains.kotlin.test.services.configuration.CommonEnvironmentConfigurator
 import org.jetbrains.kotlin.test.services.configuration.NativeFirstStageEnvironmentConfigurator
 import org.jetbrains.kotlin.test.services.configuration.NativeSecondStageEnvironmentConfigurator
 import org.jetbrains.kotlin.utils.bind
@@ -41,12 +52,23 @@ abstract class AbstractMyNativeTwoPhaseTest : AbstractTwoStageKotlinCompilerTest
 
     override fun configure(builder: TwoPhaseTestConfigurationBuilder): Unit = with(builder) {
         commonConfiguration {
+            defaultDirectives {
+                LANGUAGE with listOf(
+                    "+${LanguageFeature.IrIntraModuleInlinerBeforeKlibSerialization.name}",
+                    "+${LanguageFeature.IrCrossModuleInlinerBeforeKlibSerialization.name}"
+                )
+                OPT_IN with listOf(
+                    "kotlin.native.internal.InternalForKotlinNative",
+                    "kotlin.experimental.ExperimentalNativeApi"
+                )
+            }
+
             commonConfigurationForNativeCodegenTest()
 
             useMetaTestConfigurators(::DisabledNativeTestSkipper, ::CInteropTestSkipper, ::FileCheckTestSkipper)
             useAfterAnalysisCheckers(
                 ::FirMetaInfoDiffSuppressor,
-                ::NativeTestsSuppressor,
+//                ::NativeTestsSuppressor,
             )
 
             // TODO(KT-84712): should be moved into `AbstractTwoStageKotlinCompilerTest`
@@ -61,9 +83,24 @@ abstract class AbstractMyNativeTwoPhaseTest : AbstractTwoStageKotlinCompilerTest
         }
 
         nonGroupingPhase {
-            useConfigurators(::NativeFirstStageEnvironmentConfigurator)
+            useConfigurators(
+                ::CommonEnvironmentConfigurator,
+                ::NativeFirstStageEnvironmentConfigurator,
+            )
 
-            setupStepsForNativeFirstStageUpToSerialization()
+            setupStepsForNativeFirstStageUpToSerialization(includeFirHandlers = false)
+
+            configureFirHandlersStep {
+                useHandlers(::FirDiagnosticsHandler, ::NoFirCompilationErrorsHandler)
+            }
+
+            configureIrHandlersStep {
+                useHandlers(::NoIrCompilationErrorsHandler)
+            }
+
+            configureLoweredIrHandlersStep {
+                useHandlers(::NoIrCompilationErrorsHandler)
+            }
 
             facadeStep(::KlibSerializerNativeCliFacade)
             klibArtifactsHandlersStep()
@@ -71,6 +108,15 @@ abstract class AbstractMyNativeTwoPhaseTest : AbstractTwoStageKotlinCompilerTest
             useAdditionalSourceProviders(
                 ::NativeLauncherAdditionalSourceProvider,
             )
+
+            forTestsNotMatching(
+                "compiler/testData/codegen/box/diagnostics/functions/tailRecursion/*" or
+                        "compiler/testData/diagnostics/*"
+            ) {
+                defaultDirectives {
+                    DIAGNOSTICS with "-warnings"
+                }
+            }
 
             enableMetaInfoHandler()
         }
