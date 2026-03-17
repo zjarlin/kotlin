@@ -39,6 +39,7 @@ public class Emulator {
     public static final String ARM = "arm";
     public static final String X86 = "x86";
     private static final String AVD_NAME = "kotlin_box_test_avd";
+    private static final String SYSTEM_IMAGE_API = "23";
 
     private final static Pattern EMULATOR_PATTERN = Pattern.compile("emulator-([0-9])*");
 
@@ -68,9 +69,9 @@ public class Emulator {
         if (overrideImage != null && !overrideImage.isEmpty()) {
             commandLine.addParameter(overrideImage);
         } else if (platform == X86) {
-            commandLine.addParameter("system-images;android-28;default;x86_64");
+            commandLine.addParameter("system-images;android-" + SYSTEM_IMAGE_API + ";default;x86_64");
         } else {
-            commandLine.addParameter("system-images;android-28;default;arm64-v8a");
+            commandLine.addParameter("system-images;android-" + SYSTEM_IMAGE_API + ";default;arm64-v8a");
         }
 
         commandLine.withEnvironment("ANDROID_SDK_ROOT", pathManager.getAndroidSdkRoot());
@@ -99,7 +100,7 @@ public class Emulator {
         commandLine.addParameter("-no-audio");
         commandLine.addParameter("-no-window");
         commandLine.addParameter("-gpu");
-        commandLine.addParameter("off");
+        commandLine.addParameter("swiftshader_indirect");
         if (isRunningInCi()) {
             System.out.println("Disabling emulator hardware acceleration in CI");
             commandLine.addParameter("-no-accel");
@@ -152,9 +153,9 @@ public class Emulator {
                 if (line.startsWith("image.sysdir.1=")) {
                     // Force the correct relative path under SDK root
                     if (platform == X86) {
-                        patched.add("image.sysdir.1=system-images/android-28/default/x86_64/");
+                        patched.add("image.sysdir.1=system-images/android-" + SYSTEM_IMAGE_API + "/default/x86_64/");
                     } else {
-                        patched.add("image.sysdir.1=system-images/android-28/default/arm64-v8a/");
+                        patched.add("image.sysdir.1=system-images/android-" + SYSTEM_IMAGE_API + "/default/arm64-v8a/");
                     }
                     replaced = true;
                 } else {
@@ -165,9 +166,9 @@ public class Emulator {
             if (!replaced) {
                 // If the key was missing, add it explicitly
                 if (platform == X86) {
-                    patched.add("image.sysdir.1=system-images/android-28/default/x86_64/");
+                    patched.add("image.sysdir.1=system-images/android-" + SYSTEM_IMAGE_API + "/default/x86_64/");
                 } else {
-                    patched.add("image.sysdir.1=system-images/android-28/default/arm64-v8a/");
+                    patched.add("image.sysdir.1=system-images/android-" + SYSTEM_IMAGE_API + "/default/arm64-v8a/");
                 }
             }
 

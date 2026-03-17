@@ -17,13 +17,13 @@ repositories {
 
 android {
     namespace "org.jetbrains.kotlin.android.tests"
-    compileSdkVersion 28
+    compileSdkVersion 23
     buildToolsVersion "34.0.0"
 
     defaultConfig {
         applicationId "org.jetbrains.kotlin.android.tests"
-        minSdkVersion 28
-        targetSdkVersion 28
+        minSdkVersion 23
+        targetSdkVersion 23
         versionCode 1
         versionName "1.0"
         testApplicationId "org.jetbrains.kotlin.android.tests.gradle"

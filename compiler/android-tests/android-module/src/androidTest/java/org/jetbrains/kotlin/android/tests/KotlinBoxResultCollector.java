@@ -5,10 +5,11 @@
 
 package org.jetbrains.kotlin.android.tests;
 
+import android.util.Base64;
+
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.util.ArrayList;
-import java.util.Base64;
 import java.util.List;
 
 public class KotlinBoxResultCollector {
@@ -50,7 +51,7 @@ public class KotlinBoxResultCollector {
         }
         throwable.printStackTrace(pw);
         pw.flush();
-        return Base64.getEncoder().encodeToString(sw.toString().getBytes());
+        return Base64.encodeToString(sw.toString().getBytes(), Base64.NO_WRAP);
     }
 
     private static final class Entry {
