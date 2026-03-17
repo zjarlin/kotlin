@@ -5,12 +5,7 @@
 
 package org.jetbrains.kotlin.analysis.api.fir.test.configurators
 
-import org.jetbrains.kotlin.analysis.low.level.api.fir.test.configurators.AnalysisApiFirCodeFragmentTestConfigurator
-import org.jetbrains.kotlin.analysis.low.level.api.fir.test.configurators.AnalysisApiFirLibraryBinaryDecompiledTestConfigurator
-import org.jetbrains.kotlin.analysis.low.level.api.fir.test.configurators.AnalysisApiFirLibraryBinaryTestConfigurator
-import org.jetbrains.kotlin.analysis.low.level.api.fir.test.configurators.AnalysisApiFirLibrarySourceTestConfigurator
-import org.jetbrains.kotlin.analysis.low.level.api.fir.test.configurators.AnalysisApiFirScriptTestConfigurator
-import org.jetbrains.kotlin.analysis.low.level.api.fir.test.configurators.AnalysisApiFirSourceTestConfigurator
+import org.jetbrains.kotlin.analysis.low.level.api.fir.test.configurators.*
 import org.jetbrains.kotlin.analysis.test.framework.test.configurators.*
 
 object AnalysisApiFirTestConfiguratorFactory : AnalysisApiTestConfiguratorFactory() {
@@ -52,25 +47,23 @@ object AnalysisApiFirTestConfiguratorFactory : AnalysisApiTestConfiguratorFactor
         }
     }
 
-    override fun supportMode(data: AnalysisApiTestConfiguratorFactoryData): Boolean {
-        return when {
-            data.frontend != FrontendKind.Fir -> false
-            data.analysisApiMode != AnalysisApiMode.Ide -> false
-            else -> when (data.moduleKind) {
-                TestModuleKind.Source,
-                TestModuleKind.ScriptSource -> {
-                    true
-                }
+    override fun supportMode(data: AnalysisApiTestConfiguratorFactoryData): Boolean = when {
+        data.frontend != FrontendKind.Fir -> false
+        data.analysisApiMode != AnalysisApiMode.Ide -> false
+        else -> when (data.moduleKind) {
+            TestModuleKind.Source,
+            TestModuleKind.ScriptSource,
+                -> true
 
-                TestModuleKind.LibraryBinary,
-                TestModuleKind.LibraryBinaryDecompiled,
-                TestModuleKind.LibrarySource,
-                TestModuleKind.CodeFragment -> {
-                    data.analysisSessionMode == AnalysisSessionMode.Normal
-                }
+            TestModuleKind.LibraryBinary,
+            TestModuleKind.LibraryBinaryDecompiled,
+            TestModuleKind.LibrarySource,
+            TestModuleKind.CodeFragment,
+                -> data.analysisSessionMode == AnalysisSessionMode.Normal
 
-                TestModuleKind.NotUnderContentRoot, TestModuleKind.NotUnderContentRootWithDependencies -> false
-            }
+            TestModuleKind.NotUnderContentRoot,
+            TestModuleKind.NotUnderContentRootWithDependencies,
+                -> false
         }
     }
 }
