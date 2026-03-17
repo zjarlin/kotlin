@@ -1,6 +1,5 @@
 // TARGET_BACKEND: JVM
 // JVM_TARGET: 1.8
-//  ^ NSME: java.util.AbstractMap.remove
 // FULL_JDK
 
 // FILE: kt48945b.kt

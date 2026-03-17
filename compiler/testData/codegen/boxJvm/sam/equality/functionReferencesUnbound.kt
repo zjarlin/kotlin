@@ -1,5 +1,4 @@
 // TARGET_BACKEND: JVM
-//  ^ D8 merges method references with empty closure created by 'invokedynamic'
 // FILE: test.kt
 
 fun checkNotEqual(marker: String, x: Any, y: Any) {

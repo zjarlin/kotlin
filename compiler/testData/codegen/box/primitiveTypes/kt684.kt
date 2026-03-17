@@ -1,6 +1,5 @@
 // TARGET_BACKEND: JVM
 // TARGET_BACKEND: JVM_IR
-// StackOverflow with StringBuilder (escape()) on Android 4.4
 
 fun escapeChar(c : Char) : String? = when (c) {
   '\\' -> "\\\\"

@@ -5,6 +5,7 @@
 // WITH_REFLECT
 
 // Android doesn't have @Repeatable before API level 24, so findAnnotations can't unpack repeatable annotations.
+// IGNORE_BACKEND: ANDROID
 
 // FILE: A.kt
 @java.lang.annotation.Repeatable(A.Container::class)

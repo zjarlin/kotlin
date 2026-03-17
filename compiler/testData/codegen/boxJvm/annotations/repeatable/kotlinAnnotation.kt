@@ -4,8 +4,6 @@
 // FULL_JDK
 // JVM_TARGET: 1.8
 
-// java.lang.NoSuchMethodError: java.lang.Class.getAnnotationsByType
-
 // FILE: box.kt
 
 @Repeatable

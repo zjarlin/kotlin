@@ -1,5 +1,6 @@
 // TARGET_BACKEND: JVM
-//  ^ uses API not implemented on minSdkVersion 19
+// INDY not implemented on minSdkVersion 23
+// IGNORE_BACKEND: ANDROID
 // WITH_STDLIB
 // JVM_TARGET: 1.8
 // FULL_JDK

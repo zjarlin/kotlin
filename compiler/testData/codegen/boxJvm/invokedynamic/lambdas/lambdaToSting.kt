@@ -3,8 +3,6 @@
 // LAMBDAS: INDY
 // WITH_STDLIB
 
-// desugaring on Android
-
 // CHECK_BYTECODE_TEXT
 // 1 java/lang/invoke/LambdaMetafactory
 

@@ -4,8 +4,6 @@
 // WITH_STDLIB
 // FULL_JDK
 
-// java.lang.NoSuchMethodError: java.lang.Class.getAnnotationsByType
-
 // FILE: box.kt
 
 @Repeatable

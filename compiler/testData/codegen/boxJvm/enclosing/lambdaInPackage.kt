@@ -1,8 +1,6 @@
 // TARGET_BACKEND: JVM
 // LAMBDAS: CLASS
 
-// has declaring class on Android 4.4
-
 // WITH_STDLIB
 
 val l: Any = {}
