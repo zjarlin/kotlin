@@ -65,7 +65,7 @@ import org.jetbrains.kotlin.backend.common.linkage.partial.PartialLinkageSources
  *
  * Class names encode their discriminating information, while and function names encode their origin path.
  *   * Classes: `{K}{Suspend}Function{N}_{boundN}`
- *   * Bridged functions: `{containerPath}_{className}${targetName}$bridged`
+ *   * Bridged functions: `{containerPath}_{className}${targetName}.invoke`
  *
  * Performance-wise, we don't sacrifice anything, as we added a layer of indirection for the
  * function reference pointer, but removed the extra invoke indirection since we build the casting for
@@ -115,31 +115,31 @@ import org.jetbrains.kotlin.backend.common.linkage.partial.PartialLinkageSources
  *     func(f$0, f$1)
  * }
  *
- * fun Foo_test_Function1_Foo_bar$0$bar$bridged(p$0: Any, p0: Any): Any {
+ * fun Foo_test_Function1_Foo_bar$0$bar.invoke(p$0: Any, p0: Any): Any {
  *   return (p$0 as Foo).bar(p0 as String)
  * }
  *
- * fun Foo_test_Function0_Foo_bar_bound1$1$bar$bridged(p$0: Any, p$1: Any): Any {
+ * fun Foo_test_Function0_Foo_bar_bound1$1$bar.invoke(p$0: Any, p$1: Any): Any {
  *   return (p$0 as Foo).bar(p$1 as String)
  * }
  *
  * // Usage site
  * fun Foo.test() {
  *   val f1 = Function1__(
- *     ref.func(Foo_test_Function1_Foo_bar$0$bar$bridged),
+ *     ref.func(Foo_test_Function1_Foo_bar$0$bar.invoke),
  *     this
  *   )
  *   val f2 = Function1__(  // Same class as f1!
- *     ref.func(Foo_test_Function1_Foo_bar$0$bar$bridged),
+ *     ref.func(Foo_test_Function1_Foo_bar$0$bar.invoke),
  *     this
  *   )
  *   val g1 = Function0_bound1(
- *     ref.func(Foo_test_Function0_Foo_bar_bound1$1$bar$bridged),
+ *     ref.func(Foo_test_Function0_Foo_bar_bound1$1$bar.invoke),
  *     this,
  *     "hello"
  *   )
  *   val g2 = Function0_bound1(  // Same class as g1!
- *     ref.func(Foo_test_Function0_Foo_bar_bound1$1$bar$bridged),
+ *     ref.func(Foo_test_Function0_Foo_bar_bound1$1$bar.invoke),
  *     this,
  *     "world"
  *   )
@@ -604,7 +604,7 @@ class WasmCallableReferenceLowering(val backendContext: WasmBackendContext) : Fi
     private fun getBridgedFunctionName(reference: IrRichFunctionReference): Name {
         val sb = StringBuilder()
         sb.collectNamesForLambda(reference.reflectionTargetSymbol?.owner ?: reference.invokeFunction)
-        sb.append("\$bridged")
+        sb.append(".invoke")
         return Name.identifier(sb.toString())
     }
 

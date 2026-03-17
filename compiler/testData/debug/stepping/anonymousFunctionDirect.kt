@@ -25,6 +25,6 @@ fun box() {
 
 // EXPECTATIONS WASM
 // test.kt:5 $box (4)
-// test.kt:6 $box$lambda$bridged (8, 12)
+// test.kt:6 $box$lambda.invoke (8, 12)
 // test.kt:5 $box (4)
 // test.kt:8 $box (1)

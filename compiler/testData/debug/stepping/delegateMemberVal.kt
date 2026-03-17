@@ -109,7 +109,7 @@ fun box() {
 // test.kt:8 $A.<init> (1)
 // test.kt:19 $box (17)
 // test.kt:14 $Delegate.getValue (15)
-// test.kt:6 $A$z$delegate$lambda$bridged (8, 10)
+// test.kt:6 $A$z$delegate$lambda.invoke (8, 10)
 // test.kt:14 $Delegate.getValue (15, 8)
 // test.kt:19 $box (17)
 // test.kt:20 $box (1)

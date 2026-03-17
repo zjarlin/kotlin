@@ -40,6 +40,6 @@ fun box(): String {
 // test.kt:10 $box (11)
 // test.kt:7 $bar (4, 9)
 // test.kt:10 $box (17)
-// test.kt:7 $foo$bridged (4)
-// test.kt:4 $foo$bridged (19, 23)
+// test.kt:7 $foo.invoke (4)
+// test.kt:4 $foo.invoke (19, 23)
 // test.kt:10 $box (17, 4)

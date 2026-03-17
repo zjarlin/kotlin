@@ -37,6 +37,6 @@ inline fun foo() = {
 // test1.kt:10 $box (19)
 // test1.kt:11 $box (1)
 // test.kt:6 $box (4)
-// test.kt:2 $box$lambda$bridged (69)
+// test.kt:2 $box$lambda.invoke (69)
 // test.kt:6 $box (4)
 // test.kt:7 $box (1)

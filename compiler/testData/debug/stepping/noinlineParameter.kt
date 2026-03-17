@@ -42,7 +42,7 @@ fun box(): String =
 // test.kt:5 $box (4)
 // test.kt:9 $box (10, 13)
 // test.kt:6 $box (12)
-// test.kt:10 $box$lambda$bridged (10, 13)
+// test.kt:10 $box$lambda.invoke (10, 13)
 // test.kt:6 $box (12)
 // test.kt:5 $box (4)
 // test.kt:6 $box (24)
