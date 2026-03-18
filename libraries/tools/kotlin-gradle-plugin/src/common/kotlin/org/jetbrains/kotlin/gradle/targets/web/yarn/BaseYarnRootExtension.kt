@@ -70,7 +70,7 @@ abstract class BaseYarnRootExtension internal constructor(
         .value("https://github.com/yarnpkg/yarn/releases/download")
 
     override val versionProperty: org.gradle.api.provider.Property<String> = project.objects.property<String>()
-        .convention("1.22.17")
+        .convention("1.22.22")
 
     override val commandProperty: org.gradle.api.provider.Property<String> = project.objects.property<String>()
         .convention("yarn")
