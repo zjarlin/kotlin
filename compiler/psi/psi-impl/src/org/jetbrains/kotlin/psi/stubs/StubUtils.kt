@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2025 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -12,8 +12,10 @@ import com.intellij.psi.stubs.StubOutputStream
 import org.jetbrains.kotlin.contracts.description.KtContractDescriptionElement
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
+import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.psi.KtClassLikeDeclaration
 import org.jetbrains.kotlin.psi.KtEnumEntry
+import org.jetbrains.kotlin.psi.KtImplementationDetail
 import org.jetbrains.kotlin.psi.KtObjectDeclaration
 import org.jetbrains.kotlin.psi.stubs.elements.KtStubElementTypes
 import org.jetbrains.kotlin.psi.stubs.elements.KtTokenSets
@@ -41,8 +43,8 @@ object StubUtils {
         }
 
         return when (parentStub) {
-            is KotlinFileStub -> ClassId(parentStub.getPackageFqName(), currentDeclaration.nameAsSafeName)
-            is KotlinScriptStub -> createNestedClassId(parentStub.parentStub, currentDeclaration)
+            is KotlinFileStub -> parentStub.createNestedClassId(currentDeclaration)
+            is KotlinScriptStub -> parentStub.createNestedClassId(currentDeclaration)
             is KotlinPlaceHolderStub<*> if parentStub.stubType == KtStubElementTypes.CLASS_BODY -> {
                 val containingClassStub = parentStub.parentStub as? KotlinClassifierStub
                 if (containingClassStub != null && currentDeclaration !is KtEnumEntry) {
@@ -52,6 +54,23 @@ object StubUtils {
                 }
             }
             else -> null
+        }
+    }
+
+    private fun KotlinFileStub.createNestedClassId(name: Name): ClassId = ClassId(getPackageFqName(), name)
+    private fun KotlinFileStub.createNestedClassId(currentDeclaration: KtClassLikeDeclaration): ClassId {
+        return createNestedClassId(currentDeclaration.nameAsSafeName)
+    }
+
+    private fun KotlinScriptStub.createNestedClassId(currentDeclaration: KtClassLikeDeclaration): ClassId? {
+        val fileStub = parentStub as? KotlinFileStub ?: return null
+
+        @OptIn(KtImplementationDetail::class)
+        return if (isReplSnippet) {
+            val snippetClassName = fqName.shortName()
+            fileStub.createNestedClassId(snippetClassName).createNestedClassId(currentDeclaration.nameAsSafeName)
+        } else {
+            fileStub.createNestedClassId(currentDeclaration)
         }
     }
 
