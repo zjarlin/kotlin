@@ -31,10 +31,10 @@ class AnalysisApiTestGroup(
 
     inline fun <reified T : Any> test(
         noinline filter: TestFilter = { true },
-        targetPlatform: TargetPlatformEnum = TargetPlatformEnum.JVM,
+        targetPlatforms: List<TargetPlatformEnum> = listOf(TargetPlatformEnum.JVM),
         noinline init: TestGroup.TestClass.(data: AnalysisApiTestConfiguratorFactoryData) -> Unit,
     ) {
-        test(T::class.java, filter and { it.targetPlatform == targetPlatform }, init)
+        test(T::class.java, filter and { it.targetPlatform in targetPlatforms }, init)
     }
 
     fun test(
