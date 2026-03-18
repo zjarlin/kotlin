@@ -173,11 +173,9 @@ private fun Project.addJvmInputs(
     }
     when (binariesSource) {
         BinariesSource.MAVEN_PUBLICATIONS -> {
-            println("JVM publication: $targetName")
             val publication = mavenInfo!!.publications[targetName]
                 ?: throw IllegalStateException("Publication for target $targetName not found.\nSpecify `kotlin.abiValidation { binariesSource = MAIN_COMPILATION }` to use output of the main compilation tasks")
 
-            println("Publication artifact: ${publication.artifact}")
             classfiles.from(publication.artifact)
             abiValidationTaskSet.addDependencies(publication.dependencies)
         }

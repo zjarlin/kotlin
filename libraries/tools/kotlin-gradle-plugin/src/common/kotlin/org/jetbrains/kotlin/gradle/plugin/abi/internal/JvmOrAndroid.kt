@@ -13,6 +13,8 @@ import org.gradle.api.publish.maven.MavenPublication
 import org.jetbrains.kotlin.gradle.dsl.abi.AbiValidationExtension
 import org.jetbrains.kotlin.gradle.dsl.abi.BinariesSource
 import org.jetbrains.kotlin.gradle.plugin.KotlinTarget
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.KotlinToolingDiagnostics
+import org.jetbrains.kotlin.gradle.plugin.diagnostics.reportDiagnostic
 
 /**
  * Finalizes the configuration of the report variant for the JVM version of the Kotlin Gradle plugin.
@@ -22,8 +24,7 @@ internal fun AbiValidationExtension.finalizeJvmVariant(
     abiClasspath: Configuration,
     target: KotlinTarget,
 ) {
-    val publicationInfo = project.findPublication(binariesSource.get())
-    finalizeVariant(project, binariesSource.get(), publicationInfo, abiClasspath, MAIN_COMPILATION_NAME, target)
+    finalizeVariant(project, binariesSource.get(), abiClasspath, MAIN_COMPILATION_NAME, target)
 }
 
 
@@ -35,14 +36,12 @@ internal fun AbiValidationExtension.finalizeAndroidVariant(
     abiClasspath: Configuration,
     target: KotlinTarget,
 ) {
-    val publicationInfo = project.findPublication(binariesSource.get())
-    finalizeVariant(project, binariesSource.get(), publicationInfo, abiClasspath, ANDROID_RELEASE_BUILD_TYPE, target)
+    finalizeVariant(project, binariesSource.get(), abiClasspath, ANDROID_RELEASE_BUILD_TYPE, target)
 }
 
 private fun finalizeVariant(
     project: Project,
     binariesSource: BinariesSource,
-    publicationInfo: PublicationInfo?,
     abiClasspath: Configuration,
     compilationName: String,
     target: KotlinTarget
@@ -55,7 +54,9 @@ private fun finalizeVariant(
 
     when (binariesSource) {
         BinariesSource.MAVEN_PUBLICATIONS -> {
-            classfiles.from(publicationInfo!!.artifact)
+            val publicationInfo = project.findPublication()
+
+            classfiles.from(publicationInfo.artifact)
             taskSet.addDependencies(publicationInfo.dependencies)
         }
         BinariesSource.MAIN_COMPILATION -> {
@@ -73,21 +74,21 @@ private fun finalizeVariant(
     }
 }
 
-private fun Project.findPublication(binariesSource: BinariesSource): PublicationInfo? {
-    if (binariesSource != BinariesSource.MAVEN_PUBLICATIONS) return null
-
+private fun Project.findPublication(): PublicationInfo {
     val publishingExtension = extensions.findByType(PublishingExtension::class.java)
-        ?: throw IllegalStateException("Source of binaries is set to Maven publications, but there is no any publication.\nPlease, apply `maven-publish` plugin and create Maven publication, or specify `kotlin.abiValidation { binariesSource = MAIN_COMPILATION }` to use output of the main compilation tasks")
+    if (publishingExtension == null) {
+        reportDiagnostic(KotlinToolingDiagnostics.AbiValidationNoPublishPlugin())
+    }
 
     val publications = publishingExtension.publications.filterIsInstance<MavenPublication>()
     val mainPublications = publications.filter { pub -> pub.artifacts.any { artifact -> artifact.classifier == null } }
 
-    if (mainPublications.size > 1) {
-        throw IllegalStateException("There are more than one Maven publication with the default classifier. Please, specify which one to use via `kotlin.abiValidation { binariesSource = MAIN_COMPILATION }` to use output of the main compilation tasks")
+    if (mainPublications.isEmpty()) {
+        reportDiagnostic(KotlinToolingDiagnostics.AbiValidationNoPublications())
     }
 
-    if (mainPublications.isEmpty()) {
-        throw IllegalStateException("Source of binaries is set to Maven publications, but there is no any publication.\nPlease, apply `maven-publish` plugin and create Maven publication, or specify `kotlin.abiValidation { binariesSource = MAIN_COMPILATION }` to use output of the main compilation tasks")
+    if (mainPublications.size > 1) {
+        reportDiagnostic(KotlinToolingDiagnostics.AbiValidationSeveralPublications())
     }
 
     val main = mainPublications.single()

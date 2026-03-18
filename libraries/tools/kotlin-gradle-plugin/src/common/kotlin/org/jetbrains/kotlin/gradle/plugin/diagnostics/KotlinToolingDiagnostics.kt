@@ -1975,6 +1975,42 @@ internal object KotlinToolingDiagnostics {
         }
     }
 
+    object AbiValidationNoPublishPlugin : ToolingDiagnosticFactory(FATAL, DiagnosticGroup.Kgp.Experimental) {
+        operator fun invoke(): ToolingDiagnostic = build {
+            title("ABI Validation: no Maven publishing plugin")
+                .description {
+                    "Source of binaries is set to Maven publications, but maven publishing plugin is not applied."
+                }
+                .solution {
+                    "Apply `maven-publish` plugin and create Maven publication, or specify `kotlin.abiValidation { binariesSource = MAIN_COMPILATION }` to use output of the main compilation tasks"
+                }
+        }
+    }
+
+    object AbiValidationNoPublications : ToolingDiagnosticFactory(FATAL, DiagnosticGroup.Kgp.Experimental) {
+        operator fun invoke(): ToolingDiagnostic = build {
+            title("ABI Validation: no Maven publications")
+                .description {
+                    "Source of binaries is set to Maven publications, but there is no any publication."
+                }
+                .solution {
+                    "Create a Maven publication, or specify `kotlin.abiValidation { binariesSource = MAIN_COMPILATION }` to use output of the main compilation tasks"
+                }
+        }
+    }
+
+    object AbiValidationSeveralPublications : ToolingDiagnosticFactory(FATAL, DiagnosticGroup.Kgp.Experimental) {
+        operator fun invoke(): ToolingDiagnostic = build {
+            title("ABI Validation: several Maven publications")
+                .description {
+                    "There are more than one Maven publication with the default classifier."
+                }
+                .solution {
+                    "Configure your Maven publications to only one with null classifier or specify `kotlin.abiValidation { binariesSource = MAIN_COMPILATION }` to use output of the main compilation tasks"
+                }
+        }
+    }
+
     object PublishAllAndroidLibraryVariantsDeprecated : ToolingDiagnosticFactory(WARNING, DiagnosticGroup.Kgp.Deprecation) {
         operator fun invoke() = build {
             title("publishAllLibraryVariants() is deprecated")

@@ -20,6 +20,7 @@ import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 import org.jetbrains.kotlin.gradle.tasks.abi.KotlinAbiCheckTaskImpl
 import org.jetbrains.kotlin.gradle.tasks.abi.KotlinAbiUpdateTask
 import org.jetbrains.kotlin.gradle.utils.property
+import org.jetbrains.kotlin.gradle.utils.propertyWithConvention
 import javax.inject.Inject
 
 @ExperimentalAbiValidation
@@ -48,7 +49,7 @@ internal abstract class AbiValidationExtensionImpl @Inject constructor(
 
     override val keepLocallyUnsupportedTargets: Property<Boolean> = objects.property<Boolean>()
 
-    override val binariesSource: Property<BinariesSource> = objects.property<BinariesSource>().convention(BinariesSource.MAIN_COMPILATION)
+    override val binariesSource: Property<BinariesSource> = objects.propertyWithConvention<BinariesSource>(BinariesSource.MAIN_COMPILATION)
 
     @Suppress("DEPRECATION")
     @Deprecated(
