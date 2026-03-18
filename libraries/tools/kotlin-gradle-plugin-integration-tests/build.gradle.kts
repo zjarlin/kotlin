@@ -598,6 +598,8 @@ class KoverReportConfig(
     val inputDirs: List<Provider<Directory>>,
     val extraArgs: List<String> = emptyList(),
     val reportMessage: String,
+    /** When provided, these files (JARs) are used as `--classfiles` instead of build output directories. */
+    val classFiles: Provider<List<File>>? = null,
 )
 
 val integrationTestReportsDir = layout.buildDirectory.dir("kover/testkit")
@@ -630,6 +632,8 @@ fun TaskContainer.registerKoverReportTask(
         val kgpProject = project(":kotlin-gradle-plugin")
         val kgpApiProject = project(":kotlin-gradle-plugin-api")
 
+        val classFilesFromConfig = config.classFiles
+
         val classesDirs = listOf(
             kgpProject.layout.buildDirectory.dir("classes/kotlin"),
             kgpApiProject.layout.buildDirectory.dir("classes/kotlin"),
@@ -656,7 +660,8 @@ fun TaskContainer.registerKoverReportTask(
         classpath(jacocoCli)
         mainClass = "org.jacoco.cli.internal.Main"
 
-        val classSubDirs = providers.provider {
+        // Use published JARs when provided, otherwise fall back to build output class directories
+        val classFilesForReport: Provider<List<File>> = classFilesFromConfig ?: providers.provider {
             classesDirs.flatMap { dir ->
                 dir.get().asFile.listFiles()
                     ?.filter { it.isDirectory }
@@ -666,16 +671,16 @@ fun TaskContainer.registerKoverReportTask(
         }
 
         inputs.files(config.reportFiles)
-        inputs.files(classSubDirs)
+        inputs.files(classFilesForReport)
         sourceDirs.forEach { inputs.dir(it) }
 
         argumentProviders.add(CommandLineArgumentProvider {
             buildList {
                 add("report")
                 config.reportFiles.get().forEach { add(it.absolutePath) }
-                classSubDirs.get().forEach { dir ->
+                classFilesForReport.get().forEach { classFile ->
                     add("--classfiles")
-                    add(dir.absolutePath)
+                    add(classFile.absolutePath)
                 }
                 sourceDirs.forEach { src ->
                     add("--sourcefiles")
@@ -693,6 +698,35 @@ fun TaskContainer.registerKoverReportTask(
             logger.lifecycle(config.reportMessage)
         }
     }
+}
+
+// Gradle-instrumented JARs from the TestKit cache.
+// Gradle applies instrumentation transforms (for configuration cache support etc.) before loading plugin JARs,
+// which modifies bytecodes. JaCoCo exec data contains class IDs from these instrumented bytecodes,
+// so the report must use the instrumented JARs to match.
+// We pick JARs from the most recently modified Gradle version cache to avoid mixing
+// differently-instrumented variants (which would cause "Can't add different class with same name" errors).
+val testKitInstrumentedJars: Provider<List<File>> = providers.provider {
+    val cacheDir = layout.buildDirectory.dir("testKitCache").get().asFile
+    if (!cacheDir.exists()) return@provider emptyList()
+
+    fun isKgpInstrumentedJar(file: File): Boolean =
+        file.isFile && file.extension == "jar" && !file.name.contains("test-fixtures") &&
+                (file.name.startsWith("instrumented-kotlin-gradle-plugin-2") ||
+                        file.name.startsWith("instrumented-kotlin-gradle-plugin-api-2"))
+
+    // Group JARs by their parent cache directory (e.g., caches/9.3.0/transforms/... or caches/transforms-4/...)
+    // and pick the group with the most recently modified JAR
+    cacheDir.walkTopDown()
+        .filter(::isKgpInstrumentedJar)
+        .groupBy { jar ->
+            // Extract the Gradle version cache root: "caches/<version>" or "caches/transforms-N"
+            val relativePath = jar.relativeTo(cacheDir).path
+            relativePath.substringBefore("/transforms")
+        }
+        .maxByOrNull { (_, jars) -> jars.maxOf { it.lastModified() } }
+        ?.value
+        .orEmpty()
 }
 
 val koverCustomFunctionalHtmlReport = tasks.registerKoverReportTask(
@@ -722,6 +756,7 @@ val koverCustomIntegrationHtmlReport = tasks.registerKoverReportTask(
         reportMessage = "JaCoCo integration HTML report generated at: ${
             layout.buildDirectory.dir("reports/kover/html/integration").get().asFile.absolutePath
         }/index.html",
+        classFiles = testKitInstrumentedJars,
     ),
 )
 
@@ -737,6 +772,7 @@ val koverCustomCombinedHtmlReport = tasks.registerKoverReportTask(
         reportMessage = "JaCoCo combined HTML report generated at: ${
             layout.buildDirectory.dir("reports/kover/html/combined").get().asFile.absolutePath
         }/index.html",
+        classFiles = testKitInstrumentedJars,
     ),
 )
 
@@ -762,5 +798,6 @@ tasks.registerKoverReportTask(
         reportMessage = "JaCoCo XML report generated at: ${
             layout.buildDirectory.file("reports/kover/report.xml").get().asFile.absolutePath
         }",
+        classFiles = testKitInstrumentedJars,
     ),
 )
