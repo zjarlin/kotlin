@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2025 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -9,9 +9,11 @@ import com.intellij.lang.java.JavaLanguage
 import com.intellij.openapi.fileEditor.FileDocumentManager
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.pom.java.LanguageLevel
+import com.intellij.psi.FileResolveScopeProvider
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiElementVisitor
 import com.intellij.psi.PsiFileFactory
+import com.intellij.psi.impl.ResolveScopeManager
 import com.intellij.psi.impl.compiled.ClsFileImpl
 import com.intellij.psi.impl.java.stubs.ClsStubPsiFactory
 import com.intellij.psi.impl.java.stubs.PsiJavaFileStub
@@ -19,10 +21,12 @@ import com.intellij.psi.impl.java.stubs.impl.PsiJavaFileStubImpl
 import com.intellij.psi.impl.source.PsiFileImpl
 import com.intellij.psi.impl.source.SourceTreeToPsiMap
 import com.intellij.psi.impl.source.tree.TreeElement
+import com.intellij.psi.search.GlobalSearchScope
 import com.intellij.psi.util.PsiUtil
 import com.intellij.util.AstLoadingFilter
 import org.jetbrains.kotlin.asJava.classes.KtLightClass
 import org.jetbrains.kotlin.asJava.classes.KtLightClassForFacade
+import org.jetbrains.kotlin.asJava.finder.KaLightClassFileResolveScopeEnlarger
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.psi.KtFile
 import java.lang.ref.Reference
@@ -32,7 +36,7 @@ open class FakeFileForLightClass(
     val ktFile: KtFile,
     private val lightClass: KtLightClass,
     private val packageFqName: FqName = ktFile.packageFqName,
-) : ClsFileImpl(ktFile.viewProvider) {
+) : ClsFileImpl(ktFile.viewProvider), FileResolveScopeProvider {
     override fun getVirtualFile(): VirtualFile =
         ktFile.virtualFile ?: ktFile.originalFile.virtualFile ?: super.getVirtualFile()
 
@@ -114,4 +118,19 @@ open class FakeFileForLightClass(
     }
 
     override fun isPhysical() = false
+
+    /**
+     * Defines the resolution scope for declarations in this file.
+     * The base scope here is the default scope Java would use for contained declarations;
+     * this scope is basically a resolution scope of the containing module.
+     *
+     * The resolve scope can be enlarged by [KaLightClassFileResolveScopeEnlarger].
+     */
+    override fun getFileResolveScope(): GlobalSearchScope {
+        return KaLightClassFileResolveScopeEnlarger.getFileResolveScope(this) {
+            ResolveScopeManager.getInstance(project).getDefaultResolveScope(virtualFile)
+        }
+    }
+
+    override fun ignoreReferencedElementAccessibility(): Boolean = false
 }

@@ -8,5 +8,9 @@
         serviceInterface="org.jetbrains.kotlin.asJava.finder.KaLightClassesJvmModuleProvider"
         serviceImplementation="org.jetbrains.kotlin.light.classes.symbol.KaLightClassesJvmModuleProviderImpl"
     />
+    <applicationService
+        serviceInterface="org.jetbrains.kotlin.asJava.finder.KaLightClassFileResolveScopeEnlarger"
+        serviceImplementation="org.jetbrains.kotlin.light.classes.symbol.KaLightClassFileResolveScopeEnlargerImpl"
+    />
   </extensions>
 </idea-plugin>
