@@ -293,6 +293,8 @@ private fun KotlinClassStubImpl.deserializeValueClassRepresentation(klass: FirRe
         }
     }
 
+    if (valueClassRepresentation == KotlinValueClassRepresentation.NEW_VALUE_CLASS) return NewValueClassRepresentation()
+
     if (valueClassRepresentation == KotlinValueClassRepresentation.INLINE_CLASS) {
         val parameter = constructor.valueParameters.single()
         return InlineClassRepresentation(parameter.name, parameter.coneRigidType())

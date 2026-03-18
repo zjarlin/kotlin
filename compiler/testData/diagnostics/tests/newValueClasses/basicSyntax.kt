@@ -49,6 +49,15 @@ value class OldSingleFieldValueClass(val x: Int)
 @JvmInline
 value class OldMultiFieldValueClass<!INLINE_CLASS_CONSTRUCTOR_WRONG_PARAMETERS_SIZE!>(val x: Int, val y: Int)<!>
 
+<!VALUE_CLASS_WITHOUT_JVM_INLINE_ANNOTATION!>value<!> class Delegation(val x: Int) : Comparable<Int> by x
+<!VALUE_CLASS_WITHOUT_JVM_INLINE_ANNOTATION!>value<!> class Delegation1(val x: Int) : <!VALUE_CLASS_CANNOT_IMPLEMENT_INTERFACE_BY_DELEGATION!>Comparable<Int> by (x.let { 2 + 2 })<!>
+
+fun main() {
+    A(2).<!UNRESOLVED_REFERENCE_WRONG_RECEIVER!>copy<!>()
+    val (x) = <!COMPONENT_FUNCTION_MISSING!>A(2)<!>
+}
+
+
 /* GENERATED_FIR_TAGS: classDeclaration, getter, inheritanceDelegation, init, inner, integerLiteral, lambdaLiteral,
 localClass, nullableType, primaryConstructor, propertyDeclaration, propertyDelegate, secondaryConstructor,
 starProjection, stringLiteral, typeParameter, value */
