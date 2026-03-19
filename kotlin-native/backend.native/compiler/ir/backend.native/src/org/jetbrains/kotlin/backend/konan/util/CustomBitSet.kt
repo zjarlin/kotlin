@@ -8,6 +8,8 @@ package org.jetbrains.kotlin.backend.konan.util
 import it.unimi.dsi.fastutil.ints.IntArraySet
 import it.unimi.dsi.fastutil.ints.IntSet
 
+const val LAZY_CONVERSION_THRESHOLD = 8
+
 /**
  * Provides some bulk operations needed for devirtualization
  */
@@ -15,7 +17,7 @@ internal class CustomBitSet private constructor(size: Int, data: LongArray) {
     var size = size
         private set
     private var data = data
-    private var lazy: IntSet? = IntArraySet()
+    private var lazy: IntSet? = IntArraySet(LAZY_CONVERSION_THRESHOLD)
 
     constructor() : this(0, EMPTY)
 
@@ -23,7 +25,7 @@ internal class CustomBitSet private constructor(size: Int, data: LongArray) {
         lazy = null
     }
 
-    fun buildFromLazy() {
+    private fun buildFromLazy() {
         val lazy = lazy ?: return
         this.lazy = null
         if (lazy.isNotEmpty()) ensureCapacity(lazy.max() ushr 6)
@@ -43,8 +45,8 @@ internal class CustomBitSet private constructor(size: Int, data: LongArray) {
         lazy?.let { lazy ->
             size = size.coerceAtLeast(bitIndex.ushr(6) + 1)
             lazy.add(bitIndex)
-            if (lazy.size < 8) return
-            buildFromLazy()
+            if (lazy.size == LAZY_CONVERSION_THRESHOLD) buildFromLazy()
+            return
         }
         val index = bitIndex shr 6
         val offset = bitIndex and 0x3f
@@ -55,12 +57,14 @@ internal class CustomBitSet private constructor(size: Int, data: LongArray) {
     fun clear(bitIndex: Int) {
         lazy?.let { lazy ->
             lazy.remove(bitIndex)
+            size = lazy.max().ushr(6) + 1
             return
         }
         val index = bitIndex shr 6
         val offset = bitIndex and 0x3f
         ensureCapacity(index)
         data[index] = data[index] and (1L shl offset).inv()
+        while (size > 0 && data[size - 1] == 0L) size--
     }
 
     operator fun get(bitIndex: Int): Boolean {
@@ -123,10 +127,11 @@ internal class CustomBitSet private constructor(size: Int, data: LongArray) {
     }
 
     fun or(another: CustomBitSet) {
-        if (lazy != null || another.lazy != null) {
+        if (another.lazy != null) {
             another.forEachBit { set(it) }
             return
         }
+        buildFromLazy()
         val adata = another.data
         val asize = another.size
         ensureCapacity(asize - 1)
@@ -136,7 +141,7 @@ internal class CustomBitSet private constructor(size: Int, data: LongArray) {
     }
 
     fun orWithFilterHasChanged(another: CustomBitSet): Boolean {
-        if (lazy != null || another.lazy != null) {
+        if (another.lazy != null) {
             var changed = false
             another.forEachBit {
                 changed = changed or !get(it)
@@ -144,6 +149,7 @@ internal class CustomBitSet private constructor(size: Int, data: LongArray) {
             }
             return changed
         }
+        buildFromLazy()
         val adata = another.data
         val asize = another.size
         ensureCapacity(asize - 1)
@@ -257,7 +263,7 @@ internal class CustomBitSet private constructor(size: Int, data: LongArray) {
             another.forEachBit {
                 if (it !in lazy) return false
             }
-            return lazy.size >= another.cardinality()
+            return true
         }
         another.lazy?.let { lazy ->
             return lazy.all { this[it] }
@@ -298,7 +304,7 @@ internal class CustomBitSet private constructor(size: Int, data: LongArray) {
 
     override fun hashCode(): Int {
         val h = hashCodeLong()
-        return ((h shr 32) xor h).toInt()
+        return ((h ushr 32) xor h).toInt()
     }
 
     override fun equals(other: Any?): Boolean {
@@ -325,12 +331,12 @@ internal class CustomBitSet private constructor(size: Int, data: LongArray) {
             lazy.forEach { bit ->
                 val i = bit ushr 6
                 val datai = 1L shl (bit and 63)
-                h = h xor (datai * (i + 1))
+                h += datai * (i + 1)
             }
             return h
         }
         for (i in size - 1 downTo 0) {
-            h = h xor (data[i] * (i + 1))
+            h += data[i] * (i + 1)
         }
 
         return h
