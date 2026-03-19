@@ -26,7 +26,11 @@ val c = C(1)
 fun testTypeOperations(obj: JsReference<C>) : String? {
     if (obj !is Any)
         return "!is Any"
+    if (obj !is Any?)
+        return "!is Any?"
     if (obj !is C)
+        return "!is C"
+    if (obj !is C?)
         return "!is C"
     if (obj != c)
         return "!= C"
@@ -38,6 +42,8 @@ fun testTypeOperations(obj: JsReference<C>) : String? {
 // similar checks as above, but with another formal type of the object
 fun testTypeOperations(obj: JsReference<String>) : String? {
     if (obj !is Any)
+        return "!is Any"
+    if (obj !is Any?)
         return "!is Any"
     if (obj is String)
         return "is String"
@@ -55,7 +61,30 @@ fun testTypeOperations(obj: JsReference<String>) : String? {
 fun testTypeOperations(obj: JsAny) : String? {
     if (obj !is Any)
         return "!is Any"
+    if (obj !is Any?)
+        return "!is Any"
     if (obj !is C)
+        return "!is C"
+    if (obj !is C?)
+        return "!is C"
+    if (obj is String)
+        return "is String"
+    if (obj != c)
+        return "!= C"
+    if (obj !== c)
+        return "!== C"
+    return null
+}
+
+// same as above, but for nullable JsAny
+fun testTypeOperationsNullable(obj: JsAny?) : String? {
+    if (obj !is Any)
+        return "!is Any"
+    if (obj !is Any?)
+        return "!is Any"
+    if (obj !is C)
+        return "!is C"
+    if (obj !is C?)
         return "!is C"
     if (obj is String)
         return "is String"
@@ -96,13 +125,24 @@ fun box(): String {
     val jsReferenceAsJsAny: JsAny = jsReference
     testTypeOperations(jsReferenceAsJsAny)?.let { return "Fail: (JsReference<C> as JsAny) $it"}
 
+    val jsReferenceAsNullableJsAny: JsAny? = jsReference
+    testTypeOperationsNullable(jsReferenceAsNullableJsAny)?.let { return "Fail: (JsReference<C> as JsAny?) $it"}
+
     val c2 : C = jsReference as Any as C
     if (c !== c2)
         return "Fail: implicit cast of JsReference<C>->Any->C shall result in the original object"
 
-    val c3 : C = jsReference as C
+    val c3 : C = jsReference as Any? as C
     if (c !== c3)
+        return "Fail: implicit cast of JsReference<C>->Any?->C shall result in the original object"
+
+    val c4 : C = jsReference as C
+    if (c !== c4)
         return "Fail: implicit restoration of JsReference<C>->C shall result in the original object"
+
+    val c5 : C? = jsReference as C?
+    if (c !== c5)
+        return "Fail: implicit restoration of JsReference<C>->C? shall result in the original object"
 
     testJsReferenceToExtType()?.let { return it }
 

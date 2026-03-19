@@ -399,7 +399,9 @@ class WasmBaseTypeOperatorTransformer(val context: WasmBackendContext) : IrEleme
 
         val fromType = argument.type
         if (isExternalType(fromType) != isExternalType(toType)) {
-            if (fromType.classifierOrNull == symbols.jsRelatedSymbols.jsReferenceClass || fromType == symbols.jsRelatedSymbols.jsAnyType) {
+            if (fromType.classifierOrNull == symbols.jsRelatedSymbols.jsReferenceClass ||
+                fromType.classifierOrNull == symbols.jsRelatedSymbols.jsAnyClass
+            ) {
                 // special case: JsReference<C> can be implicitly converted to Any and then treated as C.
                 // On another hand, it can be unsafely cast from another external type, so do not
                 // resolve it to constants even for `JsReference<C> is C` checks.
