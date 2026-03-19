@@ -17,13 +17,13 @@ internal class CustomBitSet private constructor(size: Int, data: LongArray) {
     var size = size
         private set
     private var data = data
-    private var lazy: IntSet? = IntArraySet(LAZY_CONVERSION_THRESHOLD)
+    private var lazy: IntSet? = null
 
-    constructor() : this(0, EMPTY)
-
-    constructor(nodesCount: Int) : this(0, LongArray((nodesCount shr 6) + 1)) {
-        lazy = null
+    constructor() : this(0, EMPTY) {
+        lazy = IntArraySet(LAZY_CONVERSION_THRESHOLD)
     }
+
+    constructor(nodesCount: Int) : this(0, LongArray((nodesCount shr 6) + 1))
 
     private fun buildFromLazy() {
         val lazy = lazy ?: return
@@ -118,12 +118,12 @@ internal class CustomBitSet private constructor(size: Int, data: LongArray) {
     }
 
     fun clear() {
+        size = 0
         lazy?.let { lazy ->
             lazy.clear()
             return
         }
         data.fill(0L)
-        size = 0
     }
 
     fun or(another: CustomBitSet) {
