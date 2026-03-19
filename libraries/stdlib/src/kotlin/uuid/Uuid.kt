@@ -937,6 +937,7 @@ internal fun uuidThrowUnexpectedCharacterException(inputString: String, errorDes
     throw IllegalArgumentException("Expected $errorDescription at index $errorIndex, but was '${inputString[errorIndex]}'")
 }
 
+@OptIn(ExperimentalAtomicApi::class)
 private object UuidV7Generator {
     private const val TIMESTAMP_BIAS_BITS = 16
     // covers ver and rand_a fields, set ver to 7
