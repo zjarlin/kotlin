@@ -12,8 +12,6 @@ import com.intellij.openapi.util.ModificationTracker
 import com.intellij.psi.PsiClass
 import com.intellij.psi.PsiElement
 import com.intellij.psi.search.GlobalSearchScope
-import com.intellij.psi.util.CachedValueProvider
-import com.intellij.psi.util.CachedValuesManager
 import org.jetbrains.kotlin.asJava.classes.KtLightClass
 import org.jetbrains.kotlin.asJava.classes.KtLightClassForFacade
 import org.jetbrains.kotlin.asJava.classes.shouldNotBeVisibleAsLightClass
@@ -28,7 +26,7 @@ abstract class KotlinAsJavaSupportBase<TModule : Any>(protected val project: Pro
     // ============ LIGHT FACADES ============
 
     @Suppress("MemberVisibilityCanBePrivate")
-    fun createLightFacade(file: KtFile): LightClassCachedValue<KtLightClassForFacade>? {
+    fun createLightFacade(file: KtFile): KtLightClassForFacade? {
         if (!file.facadeIsPossible()) return null
 
         val module = file.findModule()?.takeIf { facadeIsApplicable(it, file) } ?: return null
@@ -42,20 +40,14 @@ abstract class KotlinAsJavaSupportBase<TModule : Any>(protected val project: Pro
         return when {
             facadeFiles.none(KtFile::hasTopLevelCallables) -> null
             facadeFiles.none(KtFile::isCompiled) -> {
-                LightClassCachedValue(createInstanceOfLightFacade(facadeFqName, module, facadeFiles), outOfBlockModificationTracker(file))
+                createInstanceOfLightFacade(facadeFqName, module, facadeFiles)
             }
 
             facadeFiles.all(KtFile::isCompiled) -> {
-                LightClassCachedValue(createInstanceOfDecompiledLightFacade(facadeFqName, facadeFiles), librariesTracker(file))
+                createInstanceOfDecompiledLightFacade(facadeFqName, facadeFiles)
             }
 
             else -> error("Source and compiled files are mixed: $facadeFiles")
-        }
-    }
-
-    override fun getLightFacade(file: KtFile): KtLightClassForFacade? = ifValid(file) {
-        cacheLightClass(file) {
-            cachedValueResult(createLightFacade(file))
         }
     }
 
@@ -119,20 +111,14 @@ abstract class KotlinAsJavaSupportBase<TModule : Any>(protected val project: Pro
 
     // ============ LIGHT SCRIPTS ============
 
-    fun createLightScript(script: KtScript): LightClassCachedValue<KtLightClass>? {
+    fun createLightScript(script: KtScript): KtLightClass? {
         val containingFile = script.containingFile
         if (containingFile is KtCodeFragment) {
             // Avoid building light classes for code fragments
             return null
         }
 
-        return LightClassCachedValue(createInstanceOfLightScript(script), projectWideOutOfBlockModificationTracker())
-    }
-
-    override fun getLightClassForScript(script: KtScript): KtLightClass? = ifValid(script) {
-        cacheLightClass(script) {
-            cachedValueResult(createLightScript(script))
-        }
+        return createInstanceOfLightScript(script)
     }
 
     override fun getScriptClasses(scriptFqName: FqName, scope: GlobalSearchScope): Collection<PsiClass> {
@@ -148,17 +134,17 @@ abstract class KotlinAsJavaSupportBase<TModule : Any>(protected val project: Pro
     // ============ LIGHT CLASSES ============
 
     @Suppress("MemberVisibilityCanBePrivate")
-    fun createLightClass(classOrObject: KtClassOrObject): LightClassCachedValue<KtLightClass>? {
+    fun createLightClass(classOrObject: KtClassOrObject): KtLightClass? {
         if (classOrObject.shouldNotBeVisibleAsLightClass()) return null
 
         val containingFile = classOrObject.containingKtFile
         when (declarationLocation(containingFile)) {
             DeclarationLocation.ProjectSources -> {
-                return LightClassCachedValue(createInstanceOfLightClass(classOrObject), outOfBlockModificationTracker(classOrObject))
+                return createInstanceOfLightClass(classOrObject)
             }
 
             DeclarationLocation.LibraryClasses -> {
-                return LightClassCachedValue(createInstanceOfDecompiledLightClass(classOrObject), librariesTracker(classOrObject))
+                return createInstanceOfDecompiledLightClass(classOrObject)
             }
 
             DeclarationLocation.LibrarySources -> {
@@ -170,23 +156,17 @@ abstract class KotlinAsJavaSupportBase<TModule : Any>(protected val project: Pro
                     guardedRun { getLightClass(it) }
                 }
 
-                return LightClassCachedValue(value, librariesTracker(classOrObject))
+                return value
             }
 
             null -> Unit
         }
 
         if (containingFile.analysisContext != null || containingFile.originalFile.virtualFile != null) {
-            return LightClassCachedValue(createInstanceOfLightClass(classOrObject), outOfBlockModificationTracker(classOrObject))
+            return createInstanceOfLightClass(classOrObject)
         }
 
         return null
-    }
-
-    override fun getLightClass(classOrObject: KtClassOrObject): KtLightClass? = ifValid(classOrObject) {
-        cacheLightClass(classOrObject) {
-            cachedValueResult(createLightClass(classOrObject))
-        }
     }
 
     protected abstract fun createInstanceOfLightClass(classOrObject: KtClassOrObject): KtLightClass?
@@ -211,6 +191,15 @@ abstract class KotlinAsJavaSupportBase<TModule : Any>(protected val project: Pro
         ProjectSources, LibraryClasses, LibrarySources,
     }
 
+    protected inline fun <T : PsiElement, V> ifValid(element: T, action: () -> V?): V? {
+        ProgressManager.checkCanceled()
+
+        return if (!element.isValid)
+            null
+        else
+            action()
+    }
+
     private val recursiveGuard = ThreadLocal<Boolean>()
     private inline fun <T> guardedRun(body: () -> T): T? {
         if (recursiveGuard.get() == true) return null
@@ -222,18 +211,6 @@ abstract class KotlinAsJavaSupportBase<TModule : Any>(protected val project: Pro
         }
     }
 
-    // ============ CACHE ============
-
-    protected open fun <E : KtElement, R : KtLightClass> cacheLightClass(element: E, provider: CachedValueProvider<R>): R? {
-        return CachedValuesManager.getCachedValue(element, provider)
-    }
-
-    private fun <T : KtLightClass> cachedValueResult(lightClassCachedValue: LightClassCachedValue<T>?): CachedValueProvider.Result<T> {
-        val value = lightClassCachedValue?.value
-        val tracker = lightClassCachedValue?.tracker ?: projectWideOutOfBlockModificationTracker()
-        return CachedValueProvider.Result.createSingleDependency(value, tracker)
-    }
-
     companion object {
         @JvmStatic
         fun getInstance(project: Project): KotlinAsJavaSupportBase<*> {
@@ -242,13 +219,3 @@ abstract class KotlinAsJavaSupportBase<TModule : Any>(protected val project: Pro
     }
 }
 
-private inline fun <T : PsiElement, V> ifValid(element: T, action: () -> V?): V? {
-    ProgressManager.checkCanceled()
-
-    return if (!element.isValid)
-        null
-    else
-        action()
-}
-
-class LightClassCachedValue<T : KtLightClass>(val value: T?, val tracker: ModificationTracker)
