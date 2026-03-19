@@ -1849,10 +1849,9 @@ open class IrFileSerializer(
             return it.replace(File.separatorChar, '/')
         }
 
-        if (!settings.normalizeAbsolutePaths) return name
+//        if (!settings.normalizeAbsolutePaths) return name
 
         return name.replace(File.separatorChar, '/')
-
     }
 
     private inline fun <T : IrElement> requireAbiAtLeast(
