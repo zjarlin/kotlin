@@ -86,7 +86,7 @@ fun testEqualityOperationsWithStarProjection(obj: JsReference<*>) {
     )
 }
 
-fun testEqualityOperationsWithJsAnyn(obj: JsAny) {
+fun testEqualityOperationsWithJsAny(obj: JsAny) {
     // all checks with JsAny are allowed
     val allowed = listOf(
         obj == c,

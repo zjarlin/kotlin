@@ -28,11 +28,9 @@ object FirWasmJsCastChecker : FirPlatformSpecificCastChecker() {
     ): FirCastOperatorsChecker.Applicability {
         val fromTypeInfo = fromType.toTypeInfo(context.session)
         val toTypeInfo = toType.toTypeInfo(context.session)
-        return checker.checkGeneralApplicability(expression, fromTypeInfo, toTypeInfo).let {
-            if (it.isImpossibleCastOrIsCheck() && shouldSuppressImpossibleCastOrIsCheck(expression, fromType, toTypeInfo, checker))
-                FirCastOperatorsChecker.Applicability.APPLICABLE
-            else it
-        }
+        return checker.checkGeneralApplicability(expression, fromTypeInfo, toTypeInfo)
+            .takeUnless { it.isImpossibleCastOrIsCheck() && shouldSuppressImpossibleCastOrIsCheck(expression, fromType, toTypeInfo, checker) }
+            ?: FirCastOperatorsChecker.Applicability.APPLICABLE
     }
 
     private fun FirCastOperatorsChecker.Applicability.isImpossibleCastOrIsCheck() =
