@@ -1,5 +1,4 @@
 // WITH_REFLECT
-// The test is moved to another package in android tests
 
 package test
 

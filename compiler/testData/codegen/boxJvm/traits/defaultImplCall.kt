@@ -8,7 +8,7 @@ package test
 interface Test {
     fun call(): List<String> {
         val stackTrace = Thread.currentThread().getStackTrace()
-        // On Android, first frame is [dalvik.system.VMStack.getThreadStackTrace, java.lang.Thread.getStackTrace]
+        // On Android, first frame is [dalvik.system.VMStack.getThreadStackTrace]
         if (stackTrace[0].methodName == "getThreadStackTrace") return stackTrace.drop(1).map { it.className + "." + it.methodName }
         return stackTrace.map { it.className + "." + it.methodName }
     }
