@@ -578,7 +578,7 @@ public class Uuid private constructor(
          * @see Uuid.generateV4
          * @sample samples.uuid.Uuids.random
          */
-        public fun random(): Uuid = generateV4()
+        public fun random(): Uuid = @OptIn(ExperimentalUuidApi::class) generateV4()
 
         /**
          * Generates a new random [Uuid] instance.
@@ -614,6 +614,8 @@ public class Uuid private constructor(
          *
          * @sample samples.uuid.Uuids.v4
          */
+        @SinceKotlin("2.3")
+        @ExperimentalUuidApi
         public fun generateV4(): Uuid = secureRandomUuid()
 
         /**
@@ -935,7 +937,6 @@ internal fun uuidThrowUnexpectedCharacterException(inputString: String, errorDes
     throw IllegalArgumentException("Expected $errorDescription at index $errorIndex, but was '${inputString[errorIndex]}'")
 }
 
-@OptIn(ExperimentalAtomicApi::class)
 private object UuidV7Generator {
     private const val TIMESTAMP_BIAS_BITS = 16
     // covers ver and rand_a fields, set ver to 7
