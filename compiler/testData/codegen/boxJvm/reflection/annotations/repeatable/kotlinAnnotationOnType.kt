@@ -4,8 +4,6 @@
 // FULL_JDK
 // WITH_REFLECT
 
-// Test failed to run to completion. Reason: 'Instrumentation run failed due to 'Native crash''. Check device logcat for details
-
 import kotlin.annotation.AnnotationTarget.*
 import kotlin.reflect.KAnnotatedElement
 import kotlin.reflect.full.findAnnotation
