@@ -56,14 +56,14 @@ private val REPL_SNIPPET_KEY = Key.create<Boolean>("REPL_SNIPPET")
  */
 @KtExperimentalApi
 val KtScript.isReplSnippet: Boolean
-    get() = this.getUserData(REPL_SNIPPET_KEY) == true
+    get() = this.getCopyableUserData(REPL_SNIPPET_KEY) == true
 
 /**
  * Marks the [KtScript] as a REPL snippet, so it is parsed by the compiler accordingly.
  */
 @KtNonPublicApi
 fun KtScript.markAsReplSnippet() {
-    putUserData(REPL_SNIPPET_KEY, true)
+    putCopyableUserData(REPL_SNIPPET_KEY, true)
 }
 
 /**

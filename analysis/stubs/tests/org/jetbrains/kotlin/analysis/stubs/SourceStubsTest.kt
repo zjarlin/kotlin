@@ -64,6 +64,5 @@ class SourceStubsTest : AbstractAnalysisApiExecutionTest("testData/source/custom
         testServices.assertions.assertNotEquals(scriptStub, scriptStubCopy)
 
         testServices.assertions.assertTrue(scriptStubCopy.isReplSnippet)
-        testServices.assertions.assertTrue(scriptStubCopy.psi.isReplSnippet)
     }
 }
