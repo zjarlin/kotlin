@@ -26,7 +26,9 @@ import org.jetbrains.kotlin.ir.declarations.IrParameterKind
 import org.jetbrains.kotlin.ir.expressions.*
 import org.jetbrains.kotlin.lexer.KotlinLexer
 import org.jetbrains.kotlin.lexer.KtTokens
-import org.jetbrains.kotlin.powerassert.*
+import org.jetbrains.kotlin.powerassert.getExplicitReceiver
+import org.jetbrains.kotlin.powerassert.isInnerOfComparisonOperator
+import org.jetbrains.kotlin.powerassert.isInnerOfNotEqualOperator
 
 internal fun IrDiagramVariable.Displayable.toDisplayOffset(): Int {
     return sourceRangeInfo.startOffset + findDisplayOffset(original, sourceRangeInfo, text)
@@ -70,6 +72,10 @@ internal fun findDisplayOffset(
     source: String,
 ): Int {
     return when (expression) {
+        is IrClassReference,
+        is IrCallableReference<*>,
+            -> source.lastIndexOf("::").coerceAtLeast(0)
+
         is IrMemberAccessExpression<*> -> memberAccessOffset(expression, sourceRangeInfo, source)
         is IrTypeOperatorCall -> typeOperatorOffset(expression, sourceRangeInfo, source)
         else -> 0
