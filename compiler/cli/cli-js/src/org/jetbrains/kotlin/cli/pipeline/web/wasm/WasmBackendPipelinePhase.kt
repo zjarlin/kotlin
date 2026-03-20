@@ -75,7 +75,9 @@ object WasmBackendPipelinePhase : WebBackendPipelinePhase<WasmBackendPipelineArt
                 WholeWorldCompiler(configuration, irFactory)
         }
 
-        val loadedIr = compiler.loadIr(module)
+        val loadedIr = configuration.perfManager.tryMeasurePhaseTime(PhaseType.IrLinking) {
+            compiler.loadIr(module)
+        }
 
         val loweredIr = compiler.lowerIr(loadedIr, module.mainModule, exportedDeclarations = setOf(FqName("main")))
 
