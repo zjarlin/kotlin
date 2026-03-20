@@ -42,7 +42,13 @@ private val IrModuleFragment.outputFileName
 abstract class WasmCompilerBase(val configuration: CompilerConfiguration) {
     abstract val irFactory: IrFactoryImplForWasmIC
     abstract fun loadIr(modulesStructure: ModulesStructure): IrModuleInfo
-    abstract fun lowerIr(irModuleInfo: IrModuleInfo, mainModule: MainModule, exportedDeclarations: Set<FqName>): LoweredIrWithExtraArtifacts
+    abstract fun lowerIr(
+        irModuleInfo: IrModuleInfo,
+        exportedDeclarations: Set<FqName>,
+        allModules: List<IrModuleFragment>,
+        context: WasmBackendContext,
+    ): LoweredIrWithExtraArtifacts
+
     abstract fun compileIr(loweredIr: LoweredIrWithExtraArtifacts): List<WasmIrModuleConfiguration>
 }
 
@@ -55,13 +61,18 @@ abstract class WholeWorldCompilerBase(configuration: CompilerConfiguration, priv
         )
     }
 
-    override fun lowerIr(irModuleInfo: IrModuleInfo, mainModule: MainModule, exportedDeclarations: Set<FqName>): LoweredIrWithExtraArtifacts {
+    override fun lowerIr(
+        irModuleInfo: IrModuleInfo,
+        exportedDeclarations: Set<FqName>,
+        allModules: List<IrModuleFragment>,
+        context: WasmBackendContext,
+    ): LoweredIrWithExtraArtifacts {
         configuration.wasmDisableCrossFileOptimisations = noCrossFileOptimisations
         return compileToLoweredIr(
-            irModuleInfo = irModuleInfo,
-            mainModule = mainModule,
             configuration = configuration,
             exportedDeclarations = exportedDeclarations,
+            allModules = allModules,
+            context = context,
         )
     }
 }
@@ -113,15 +124,16 @@ class SingleModuleCompiler(configuration: CompilerConfiguration, override val ir
 
     override fun lowerIr(
         irModuleInfo: IrModuleInfo,
-        mainModule: MainModule,
-        exportedDeclarations: Set<FqName>
+        exportedDeclarations: Set<FqName>,
+        allModules: List<IrModuleFragment>,
+        context: WasmBackendContext,
     ): LoweredIrWithExtraArtifacts {
         configuration.wasmDisableCrossFileOptimisations = true
         return compileToLoweredIr(
-            irModuleInfo = irModuleInfo,
-            mainModule = mainModule,
             configuration = configuration,
             exportedDeclarations = exportedDeclarations,
+            allModules = allModules,
+            context = context,
         )
     }
 
