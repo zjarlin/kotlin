@@ -1,7 +1,9 @@
 // TARGET_BACKEND: JVM
 // CHECK_BYTECODE_LISTING
 // WITH_STDLIB
-@file:OptIn(ExperimentalVersionOverloading::class)
+// LANGUAGE: +ContextParameters
+
+@file:OptIn(ExperimentalVersionOverloading::class, ExperimentalStdlibApi::class)
 
 import kotlin.jvm.JvmOverloads
 
@@ -11,6 +13,30 @@ class C {
     fun foo(
         a: Int = 1,
         @IntroducedAt("3") a1: String = "hello",
+        @IntroducedAt("2") b : Boolean = true,
+    ) = "$a/$a1/$b"
+}
+
+
+class ExposedAndOverloadedC {
+    @Suppress("CONFLICT_VERSION_AND_JVM_OVERLOADS_ANNOTATION", "NON_ASCENDING_VERSION_ANNOTATION")
+    @JvmOverloads
+    @JvmExposeBoxed
+    fun foo(
+        a: Int = 1,
+        @IntroducedAt("3") a1: UInt = 3u,
+        @IntroducedAt("2") b : Boolean = true,
+    ) = "$a/$a1/$b"
+}
+
+class EverythingC {
+    @Suppress("CONFLICT_VERSION_AND_JVM_OVERLOADS_ANNOTATION", "NON_ASCENDING_VERSION_ANNOTATION")
+    @JvmOverloads
+    @JvmName("jvmname_foo")
+    @JvmExposeBoxed("exposed_foo")
+    fun foo(
+        a: Int = 1,
+        @IntroducedAt("3") a1: UInt = 3u,
         @IntroducedAt("2") b : Boolean = true,
     ) = "$a/$a1/$b"
 }
@@ -36,6 +62,24 @@ fun bar(
     @IntroducedAt("2") b : Int = 3,
     @IntroducedAt("4") c: String = ""
 ) {}
+
+@Suppress("CONFLICT_VERSION_AND_JVM_OVERLOADS_ANNOTATION", "NON_ASCENDING_VERSION_ANNOTATION")
+@JvmOverloads
+context(d: Boolean) fun baz(
+    a: Int = 1,
+    @IntroducedAt("3") a1: Int = 2,
+    @IntroducedAt("2") b : Int = 3,
+    @IntroducedAt("4") c: String = ""
+) = "$a/$b/$c/$d"
+
+@Suppress("CONFLICT_VERSION_AND_JVM_OVERLOADS_ANNOTATION", "NON_ASCENDING_VERSION_ANNOTATION")
+@JvmOverloads
+context(d: Int) fun baz2(
+    a: Int = 1,
+    @IntroducedAt("3") a1: Int = 2,
+    @IntroducedAt("2") b : Int = 3,
+    @IntroducedAt("4") c: String = ""
+) = "$a/$b/$c/$d"
 
 class ConflictingOverloads {
     @JvmOverloads @Suppress("CONFLICT_VERSION_AND_JVM_OVERLOADS_ANNOTATION")

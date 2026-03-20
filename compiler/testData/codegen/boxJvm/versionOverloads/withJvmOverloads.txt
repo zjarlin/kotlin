@@ -38,6 +38,34 @@ public final class ConflictingOverloads {
 }
 
 @kotlin.Metadata
+public final class EverythingC {
+    // source: 'withJvmOverloads.kt'
+    public method <init>(): void
+    public final @kotlin.jvm.JvmOverloads @kotlin.jvm.JvmExposeBoxed(jvmName="exposed_foo") @org.jetbrains.annotations.NotNull method exposed_foo(p0: int, @kotlin.IntroducedAt(version="3") @org.jetbrains.annotations.NotNull p1: kotlin.UInt): java.lang.String
+    public final @kotlin.jvm.JvmOverloads @kotlin.jvm.JvmExposeBoxed(jvmName="exposed_foo") @org.jetbrains.annotations.NotNull method exposed_foo(p0: int, @kotlin.IntroducedAt(version="3") @org.jetbrains.annotations.NotNull p1: kotlin.UInt, @kotlin.IntroducedAt(version="2") p2: boolean): java.lang.String
+    public synthetic static method jvmname_foo$default(p0: EverythingC, p1: int, p2: int, p3: boolean, p4: int, p5: java.lang.Object): java.lang.String
+    public final @kotlin.jvm.JvmOverloads @kotlin.jvm.JvmName(name="jvmname_foo") @kotlin.jvm.JvmExposeBoxed(jvmName="exposed_foo") @org.jetbrains.annotations.NotNull method jvmname_foo(): java.lang.String
+    public synthetic deprecated final @kotlin.Deprecated(message="This method is kept for binary compatibility purposes, please use the main overload. This overload corresponds to the initial version.", level=HIDDEN) @kotlin.jvm.JvmName(name="jvmname_foo") @kotlin.jvm.JvmExposeBoxed(jvmName="exposed_foo") method jvmname_foo(p0: int): java.lang.String
+    public synthetic deprecated final @kotlin.Deprecated(message="This method is kept for binary compatibility purposes, please use the main overload. This overload corresponds to version 2.", level=HIDDEN) @kotlin.jvm.JvmName(name="jvmname_foo") @kotlin.jvm.JvmExposeBoxed(jvmName="exposed_foo") method jvmname_foo(p0: int, @kotlin.IntroducedAt(version="2") p1: boolean): java.lang.String
+    public final @kotlin.jvm.JvmOverloads @kotlin.jvm.JvmName(name="jvmname_foo") @org.jetbrains.annotations.NotNull method jvmname_foo(p0: int, @kotlin.IntroducedAt(version="3") p1: int): java.lang.String
+    public final @kotlin.jvm.JvmOverloads @kotlin.jvm.JvmName(name="jvmname_foo") @org.jetbrains.annotations.NotNull method jvmname_foo(p0: int, @kotlin.IntroducedAt(version="3") p1: int, @kotlin.IntroducedAt(version="2") p2: boolean): java.lang.String
+}
+
+@kotlin.Metadata
+public final class ExposedAndOverloadedC {
+    // source: 'withJvmOverloads.kt'
+    public method <init>(): void
+    public final @kotlin.jvm.JvmOverloads @kotlin.jvm.JvmExposeBoxed @org.jetbrains.annotations.NotNull method foo(): java.lang.String
+    public synthetic deprecated final @kotlin.Deprecated(message="This method is kept for binary compatibility purposes, please use the main overload. This overload corresponds to the initial version.", level=HIDDEN) @kotlin.jvm.JvmExposeBoxed method foo(p0: int): java.lang.String
+    public synthetic deprecated final @kotlin.Deprecated(message="This method is kept for binary compatibility purposes, please use the main overload. This overload corresponds to version 2.", level=HIDDEN) @kotlin.jvm.JvmExposeBoxed method foo(p0: int, @kotlin.IntroducedAt(version="2") p1: boolean): java.lang.String
+    public final @kotlin.jvm.JvmOverloads @kotlin.jvm.JvmExposeBoxed @org.jetbrains.annotations.NotNull method foo(p0: int, @kotlin.IntroducedAt(version="3") @org.jetbrains.annotations.NotNull p1: kotlin.UInt): java.lang.String
+    public final @kotlin.jvm.JvmOverloads @kotlin.jvm.JvmExposeBoxed @org.jetbrains.annotations.NotNull method foo(p0: int, @kotlin.IntroducedAt(version="3") @org.jetbrains.annotations.NotNull p1: kotlin.UInt, @kotlin.IntroducedAt(version="2") p2: boolean): java.lang.String
+    public synthetic static method foo-OsBMiQA$default(p0: ExposedAndOverloadedC, p1: int, p2: int, p3: boolean, p4: int, p5: java.lang.Object): java.lang.String
+    public final @kotlin.jvm.JvmOverloads @org.jetbrains.annotations.NotNull method foo-OsBMiQA(p0: int, @kotlin.IntroducedAt(version="3") p1: int, @kotlin.IntroducedAt(version="2") p2: boolean): java.lang.String
+    public final @kotlin.jvm.JvmOverloads @org.jetbrains.annotations.NotNull method foo-Qn1smSk(p0: int, @kotlin.IntroducedAt(version="3") p1: int): java.lang.String
+}
+
+@kotlin.Metadata
 public final class WithJvmOverloadsKt {
     // source: 'withJvmOverloads.kt'
     public synthetic deprecated static method bar$default(p0: int, p1: int, p2: int, p3: int, p4: java.lang.Object): void
@@ -49,6 +77,24 @@ public final class WithJvmOverloadsKt {
     public synthetic deprecated final static @kotlin.Deprecated(message="This method is kept for binary compatibility purposes, please use the main overload. This overload corresponds to version 2.", level=HIDDEN) method bar(p0: int, @kotlin.IntroducedAt(version="2") p1: int): void
     public synthetic deprecated final static @kotlin.Deprecated(message="This method is kept for binary compatibility purposes, please use the main overload. This overload corresponds to version 3.", level=HIDDEN) method bar(p0: int, @kotlin.IntroducedAt(version="3") p1: int, @kotlin.IntroducedAt(version="2") p2: int): void
     public final static @kotlin.jvm.JvmOverloads method bar(p0: int, @kotlin.IntroducedAt(version="3") p1: int, @kotlin.IntroducedAt(version="2") p2: int, @kotlin.IntroducedAt(version="4") @org.jetbrains.annotations.NotNull p3: java.lang.String): void
+    public synthetic deprecated static method baz$default(p0: boolean, p1: int, p2: int, p3: int, p4: int, p5: java.lang.Object): java.lang.String
+    public synthetic deprecated static method baz$default(p0: boolean, p1: int, p2: int, p3: int, p4: java.lang.Object): java.lang.String
+    public synthetic static method baz$default(p0: boolean, p1: int, p2: int, p3: int, p4: java.lang.String, p5: int, p6: java.lang.Object): java.lang.String
+    public synthetic deprecated static method baz$default(p0: boolean, p1: int, p2: int, p3: java.lang.Object): java.lang.String
+    public final static @kotlin.jvm.JvmOverloads @org.jetbrains.annotations.NotNull method baz(p0: boolean): java.lang.String
+    public synthetic deprecated final static @kotlin.Deprecated(message="This method is kept for binary compatibility purposes, please use the main overload. This overload corresponds to the initial version.", level=HIDDEN) method baz(p0: boolean, p1: int): java.lang.String
+    public synthetic deprecated final static @kotlin.Deprecated(message="This method is kept for binary compatibility purposes, please use the main overload. This overload corresponds to version 2.", level=HIDDEN) method baz(p0: boolean, p1: int, @kotlin.IntroducedAt(version="2") p2: int): java.lang.String
+    public synthetic deprecated final static @kotlin.Deprecated(message="This method is kept for binary compatibility purposes, please use the main overload. This overload corresponds to version 3.", level=HIDDEN) method baz(p0: boolean, p1: int, @kotlin.IntroducedAt(version="3") p2: int, @kotlin.IntroducedAt(version="2") p3: int): java.lang.String
+    public final static @kotlin.jvm.JvmOverloads @org.jetbrains.annotations.NotNull method baz(p0: boolean, p1: int, @kotlin.IntroducedAt(version="3") p2: int, @kotlin.IntroducedAt(version="2") p3: int, @kotlin.IntroducedAt(version="4") @org.jetbrains.annotations.NotNull p4: java.lang.String): java.lang.String
+    public synthetic deprecated static method baz2$default(p0: int, p1: int, p2: int, p3: int, p4: int, p5: java.lang.Object): java.lang.String
+    public synthetic deprecated static method baz2$default(p0: int, p1: int, p2: int, p3: int, p4: java.lang.Object): java.lang.String
+    public synthetic static method baz2$default(p0: int, p1: int, p2: int, p3: int, p4: java.lang.String, p5: int, p6: java.lang.Object): java.lang.String
+    public synthetic deprecated static method baz2$default(p0: int, p1: int, p2: int, p3: java.lang.Object): java.lang.String
+    public final static @kotlin.jvm.JvmOverloads @org.jetbrains.annotations.NotNull method baz2(p0: int): java.lang.String
+    public synthetic deprecated final static @kotlin.Deprecated(message="This method is kept for binary compatibility purposes, please use the main overload. This overload corresponds to the initial version.", level=HIDDEN) method baz2(p0: int, p1: int): java.lang.String
+    public synthetic deprecated final static @kotlin.Deprecated(message="This method is kept for binary compatibility purposes, please use the main overload. This overload corresponds to version 2.", level=HIDDEN) method baz2(p0: int, p1: int, @kotlin.IntroducedAt(version="2") p2: int): java.lang.String
+    public synthetic deprecated final static @kotlin.Deprecated(message="This method is kept for binary compatibility purposes, please use the main overload. This overload corresponds to version 3.", level=HIDDEN) method baz2(p0: int, p1: int, @kotlin.IntroducedAt(version="3") p2: int, @kotlin.IntroducedAt(version="2") p3: int): java.lang.String
+    public final static @kotlin.jvm.JvmOverloads @org.jetbrains.annotations.NotNull method baz2(p0: int, p1: int, @kotlin.IntroducedAt(version="3") p2: int, @kotlin.IntroducedAt(version="2") p3: int, @kotlin.IntroducedAt(version="4") @org.jetbrains.annotations.NotNull p4: java.lang.String): java.lang.String
     public final static @org.jetbrains.annotations.NotNull method box(): java.lang.String
     public final static @org.jetbrains.annotations.NotNull method test1(): java.lang.String
     public final static @org.jetbrains.annotations.NotNull method test2(): java.lang.String
