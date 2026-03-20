@@ -27,6 +27,7 @@ import org.jetbrains.kotlin.test.backend.handlers.NativeBinaryArtifactHandler
 import org.jetbrains.kotlin.test.groupingPhaseInputs
 import org.jetbrains.kotlin.test.model.*
 import org.jetbrains.kotlin.test.model.TestModule
+import org.jetbrains.kotlin.test.services.BatchingPackageInserter
 import org.jetbrains.kotlin.test.services.TestServices
 import org.jetbrains.kotlin.test.services.configuration.NativeEnvironmentConfigurator
 import org.jetbrains.kotlin.test.services.moduleStructure
@@ -219,10 +220,22 @@ class PrettyResultsHandler(
             .map { it[1] to it[2] }
             .toList()
         val phaseInputs = testServices.groupingPhaseInputs
+
+        if (phaseInputs.size == 1) {
+            check(failedTests.size <= 1) {
+                "There should be at most one failed test in the batch mode, but there were $failedTests"
+            }
+            if (failedTests.isNotEmpty()) {
+                phaseInputs.single().catchingExecutor.executeWithCatching {
+                    super.processNonExpectedFailure(failedResults)
+                }
+            }
+        }
+
         for ((className, methodName) in failedTests) {
             val correspondingInput = phaseInputs.find {
                 val testInfo = it.testInfo
-                testInfo.className.replace("$", ".").endsWith(className) && testInfo.methodName == methodName
+                BatchingPackageInserter.computePackage(testInfo).endsWith(className) && testInfo.methodName == methodName
             } ?: error("Can't find corresponding input for $className.$methodName")
             correspondingInput.catchingExecutor.executeWithCatching {
                 super.processNonExpectedFailure(failedResults)
