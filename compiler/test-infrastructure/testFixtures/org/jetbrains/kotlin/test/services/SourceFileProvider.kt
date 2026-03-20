@@ -44,7 +44,7 @@ abstract class SourceFileProvider : TestService {
     abstract fun getJavaSourceDirectoryForModule(module: TestModule): File
     abstract fun getAdditionalFilesDirectoryForModule(module: TestModule): File
 
-    abstract fun getContentOfSourceFile(testFile: TestFile): String
+    abstract fun getContentOfSourceFile(testFile: TestFile, preprocessorFilter: ((SourceFilePreprocessor) -> Boolean)? = null): String
     abstract fun getOrCreateRealFileForSourceFile(testFile: TestFile): File
 }
 
@@ -71,17 +71,26 @@ class SourceFileProviderImpl(
         additionalFilesDirectory.resolve(module.name).apply { mkdir() }
 
     @OptIn(TestInfrastructureInternals::class)
-    override fun getContentOfSourceFile(testFile: TestFile): String {
-        contentOfFiles[testFile]?.let { return it }
+    override fun getContentOfSourceFile(
+        testFile: TestFile,
+        preprocessorFilter: ((SourceFilePreprocessor) -> Boolean)?,
+    ): String {
+        val defaultMode = preprocessorFilter == null
+        if (defaultMode) {
+            contentOfFiles[testFile]?.let { return it }
+        }
 
         val module = testServices.moduleStructure.modules.single { testFile in it.files }
         val contentPerFile = module.files.associateWithTo(mutableMapOf()) { it.originalContent }
+        val preprocessors = if (defaultMode) preprocessors else preprocessors.filter(preprocessorFilter)
         for (preprocessor in preprocessors) {
             preprocessor.processModule(module, contentPerFile)
         }
-        contentOfFiles.putAll(contentPerFile)
 
-        return contentOfFiles.getValue(testFile)
+        if (defaultMode) {
+            contentOfFiles.putAll(contentPerFile)
+        }
+        return contentPerFile.getValue(testFile)
     }
 
     override fun getOrCreateRealFileForSourceFile(testFile: TestFile): File {
