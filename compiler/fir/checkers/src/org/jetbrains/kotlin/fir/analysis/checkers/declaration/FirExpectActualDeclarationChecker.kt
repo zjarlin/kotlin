@@ -392,8 +392,8 @@ object FirExpectActualDeclarationChecker : FirBasicDeclarationChecker(MppChecker
         return source.kind != KtFakeSourceElementKind.ImplicitConstructor &&
                 declaration.origin != FirDeclarationOrigin.Synthetic.DataClassMember &&
                 !declaration.isAnnotationConstructor(platformSession) &&
-                !declaration.isPrimaryConstructorOfInlineOrValueClass(platformSession) &&
-                !isUnderlyingPropertyOfInlineClass(declaration, actualContainingClass, platformSession)
+                !(declaration.isPrimaryConstructorOfInlineOrValueClass(platformSession) && !actualContainingClass.isAbstract) &&
+                !isUnderlyingPropertyOfValueClass(declaration, actualContainingClass, platformSession)
     }
 
     // Ideally, this function shouldn't exist KT-63751
@@ -407,13 +407,13 @@ object FirExpectActualDeclarationChecker : FirBasicDeclarationChecker(MppChecker
         }
     }
 
-    private fun isUnderlyingPropertyOfInlineClass(
+    private fun isUnderlyingPropertyOfValueClass(
         symbol: FirBasedSymbol<*>,
         actualContainingClass: FirRegularClassSymbol,
         platformSession: FirSession
     ): Boolean = (actualContainingClass.isInlineOrValue) &&
             symbol is FirPropertySymbol &&
-            actualContainingClass.primaryConstructorIfAny(platformSession)?.valueParameterSymbols?.singleOrNull() == symbol.correspondingValueParameterFromPrimaryConstructor
+            actualContainingClass.primaryConstructorIfAny(platformSession)?.valueParameterSymbols.orEmpty().contains(symbol.correspondingValueParameterFromPrimaryConstructor)
 }
 
 private fun ExpectActualIncompatibility<*>.toDiagnostic() = when (this) {

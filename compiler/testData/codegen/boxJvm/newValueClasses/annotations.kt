@@ -5,10 +5,13 @@
 // WITH_STDLIB
 // WITH_REFLECT
 
+import kotlin.reflect.KClass
 import kotlin.reflect.KProperty
 
 @Repeatable
 annotation class Ann
+
+abstract value class Base
 
 @[Ann Ann]
 value class A @Ann constructor(
@@ -24,7 +27,7 @@ value class A @Ann constructor(
     @field:[Ann Ann]
     @get:[Ann Ann]
     val y: Int,
-) {
+): Base() {
     operator fun getValue(thisRef: Any?, property: KProperty<*>): Int {
         return 0
     }
@@ -188,6 +191,8 @@ fun box(): String {
     if (A::tP.annotations.count { it is Ann } != 2) return "Failed: A.t extension @Ann count"
 
     if (C::tP.annotations.count { it is Ann } != 2) return "Failed: C.t extension @Ann count"
+
+    if (!(A::class.supertypes.single().classifier as KClass<*>).isValue) return "Failed: Base is not a value class"
 
     return "OK"
 }

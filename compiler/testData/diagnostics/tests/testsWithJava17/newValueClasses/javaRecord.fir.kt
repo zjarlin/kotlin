@@ -5,6 +5,9 @@
 // JVM_TARGET: 17
 
 @JvmRecord
+<!NON_FINAL_JVM_RECORD!>abstract<!> value class Abstract
+
+@JvmRecord
 value class A(val x: Int, val y: Int)
 
 <!JVM_RECORD_WITHOUT_PRIMARY_CONSTRUCTOR_PARAMETERS!>@JvmRecord<!>

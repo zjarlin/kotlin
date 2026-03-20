@@ -94,6 +94,12 @@ public final class B {
     public inner class Ann$Container
 }
 
+@kotlin.Metadata
+public abstract class Base {
+    // source: 'annotations.kt'
+    public method <init>(): void
+}
+
 @Ann$Container(value=[Ann, Ann])
 @kotlin.Metadata
 public final class C {

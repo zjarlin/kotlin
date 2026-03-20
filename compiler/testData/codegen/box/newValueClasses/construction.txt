@@ -1,4 +1,10 @@
 @kotlin.Metadata
+public abstract class Base {
+    // source: 'construction.kt'
+    public method <init>(p0: int): void
+}
+
+@kotlin.Metadata
 public final class ConstructionKt {
     // source: 'construction.kt'
     private final static @org.jetbrains.annotations.NotNull field objects: java.util.ArrayList

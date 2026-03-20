@@ -105,7 +105,7 @@ internal class ClassGenerator(
                 generateAdditionalMembersForMultiFieldValueClasses(irClass, ktClassOrObject)
             }
 
-            if (irClass.isNewValueClass && ktClassOrObject is KtClassOrObject) {
+            if (irClass.isNewValueClass && irClass.isFinalClass && ktClassOrObject is KtClassOrObject) {
                 generateAdditionalMembersForNewValueClasses(irClass, ktClassOrObject)
             }
 

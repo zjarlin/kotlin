@@ -26,8 +26,10 @@ import org.jetbrains.kotlin.fir.declarations.builder.buildValueParameter
 import org.jetbrains.kotlin.fir.declarations.impl.FirResolvedDeclarationStatusImpl
 import org.jetbrains.kotlin.fir.declarations.isEquals
 import org.jetbrains.kotlin.fir.declarations.isNewValueClass
+import org.jetbrains.kotlin.fir.declarations.utils.isAbstract
 import org.jetbrains.kotlin.fir.declarations.utils.isData
 import org.jetbrains.kotlin.fir.declarations.utils.isExtension
+import org.jetbrains.kotlin.fir.declarations.utils.isFinal
 import org.jetbrains.kotlin.fir.declarations.utils.isInlineOrValue
 import org.jetbrains.kotlin.fir.render
 import org.jetbrains.kotlin.fir.resolve.ScopeSession
@@ -61,7 +63,7 @@ class FirClassAnySynthesizedMemberScope(
 ) : FirContainingNamesAwareScope() {
     private val originForFunctions = when {
         klass.isData -> FirDeclarationOrigin.Synthetic.DataClassMember
-        klass.isNewValueClass -> FirDeclarationOrigin.Synthetic.NewValueClassMember
+        klass.isNewValueClass -> FirDeclarationOrigin.Synthetic.NewValueClassMember(generatedAnyMethod = klass.isFinal)
         klass.isInlineOrValue -> FirDeclarationOrigin.Synthetic.OldValueClassMember
         else -> error("This scope should not be created for non-data and non-value class. ${klass.render()}")
     }
@@ -104,6 +106,7 @@ class FirClassAnySynthesizedMemberScope(
             declaredMemberScope.processFunctionsByName(name, processor)
             return
         }
+        if (klass.isAbstract) return
         var synthesizedFunctionIsNeeded = true
         declaredMemberScope.processFunctionsByName(name) process@{ fromDeclaredScope ->
             if (fromDeclaredScope.matchesSomeAnyMember(name)) {

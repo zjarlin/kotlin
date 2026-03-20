@@ -30,7 +30,7 @@ sealed class FirDeclarationOrigin(
     sealed class Synthetic(generatedAnyMethod: Boolean = false) : FirDeclarationOrigin(generatedAnyMethod = generatedAnyMethod) {
         object DataClassMember : Synthetic(generatedAnyMethod = true)
         object OldValueClassMember : Synthetic(generatedAnyMethod = true)
-        object NewValueClassMember : Synthetic(generatedAnyMethod = true)
+        class NewValueClassMember(generatedAnyMethod: Boolean) : Synthetic(generatedAnyMethod = generatedAnyMethod)
         object JavaProperty : Synthetic()
         object DelegateField : Synthetic()
         object PluginFile : Synthetic()

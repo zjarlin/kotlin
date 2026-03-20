@@ -3,6 +3,18 @@
 // RUN_PIPELINE_TILL: FRONTEND
 // WITH_STDLIB
 
+abstract value class Abstract(val x: Int) {
+    override fun equals(other: Any?) = other is A && this.x == other.x
+    override fun toString() = "[$x]"
+    override fun hashCode() = x.hashCode()
+    fun `unbox-impl`() = x
+    fun unbox() = x
+    companion object {
+        fun `box-impl`(x: Int) = A(x)
+        fun box(x: Int) = A(x)
+    }
+}
+
 value class A(val x: Int) {
     override fun equals(other: Any?) = other is A && this.x == other.x
     override fun toString() = "[$x]"
