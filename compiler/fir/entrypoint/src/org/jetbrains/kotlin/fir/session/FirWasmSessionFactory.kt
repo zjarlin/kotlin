@@ -27,16 +27,14 @@ sealed class FirWasmSessionFactory : AbstractFirKlibSessionFactory<Nothing?>() {
         override val defaultImportsProvider: DefaultImportsProvider
             get() = WasmJsDefaultImportsProvider
 
-        override fun FirSessionConfigurator.registerPlatformCheckers() {
-            registerWasmJsCheckers()
-            registerComponent(FirPlatformSpecificCastChecker::class, FirWasmJsCastChecker)
-            registerComponent(FirPlatformSpecificEqualityChecker::class, FirWasmJsEqualityChecker)
-        }
-
-        // used from LLFirWasmSessionFactory which currently do not use FirSessionConfigurator and thus registerPlatformCheckers()
-        override fun FirSession.registerWasmPlatformSpecificCheckerComponents() {
+        override fun FirSession.registerWasmComponents() {
+            registerCommonWasmComponents()
             register(FirPlatformSpecificCastChecker::class, FirWasmJsCastChecker)
             register(FirPlatformSpecificEqualityChecker::class, FirWasmJsEqualityChecker)
+        }
+
+        override fun FirSessionConfigurator.registerPlatformCheckers() {
+            registerWasmJsCheckers()
         }
     }
 
@@ -44,11 +42,13 @@ sealed class FirWasmSessionFactory : AbstractFirKlibSessionFactory<Nothing?>() {
         override val defaultImportsProvider: DefaultImportsProvider
             get() = WasmWasiDefaultImportsProvider
 
+        override fun FirSession.registerWasmComponents() {
+            registerCommonWasmComponents()
+        }
+
         override fun FirSessionConfigurator.registerPlatformCheckers() {
             registerWasmWasiCheckers()
         }
-
-        override fun FirSession.registerWasmPlatformSpecificCheckerComponents() {}
     }
 
     companion object {
@@ -82,13 +82,12 @@ sealed class FirWasmSessionFactory : AbstractFirKlibSessionFactory<Nothing?>() {
         registerWasmComponents()
     }
 
-    @OptIn(SessionConfiguration::class)
-    fun FirSession.registerWasmComponents() {
+    abstract fun FirSession.registerWasmComponents()
+
+    protected fun FirSession.registerCommonWasmComponents() {
         register(FirEnumEntriesSupport(this))
         register(FirDefaultImportsProviderHolder.of(defaultImportsProvider))
     }
-
-    abstract fun FirSession.registerWasmPlatformSpecificCheckerComponents()
 
     // ==================================== Utilities ====================================
 }
