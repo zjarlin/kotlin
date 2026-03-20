@@ -126,7 +126,7 @@ fun loadIr(
     irFactory: IrFactory,
     filesToLoad: Set<String>? = null,
     loadFunctionInterfacesIntoStdlib: Boolean = false,
-): IrModuleInfo = modulesStructure.compilerConfiguration.perfManager.tryMeasurePhaseTime(PhaseType.IrLinking) {
+): IrModuleInfo {
     val project = modulesStructure.project
     val mainModule = modulesStructure.mainModule
     val configuration = modulesStructure.compilerConfiguration
@@ -178,7 +178,7 @@ fun loadIr(
 fun loadIrForSingleModule(
     modulesStructure: ModulesStructure,
     irFactory: IrFactory,
-): IrModuleInfo = modulesStructure.compilerConfiguration.perfManager.tryMeasurePhaseTime(PhaseType.IrLinking) {
+): IrModuleInfo {
     val mainModule = modulesStructure.mainModule
     val configuration = modulesStructure.compilerConfiguration
     val messageLogger = configuration.messageCollector

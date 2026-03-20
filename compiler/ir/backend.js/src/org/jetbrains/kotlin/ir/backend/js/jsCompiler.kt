@@ -52,7 +52,9 @@ fun compile(
     granularity: JsGenerationGranularity = JsGenerationGranularity.WHOLE_PROGRAM,
 ): LoweredIr {
     val (moduleFragment: IrModuleFragment, moduleDependencies, irBuiltIns, symbolTable, deserializer) =
-        loadIr(modulesStructure, irFactory, filesToLower, loadFunctionInterfacesIntoStdlib = true)
+        modulesStructure.compilerConfiguration.perfManager.tryMeasurePhaseTime(PhaseType.IrLinking) {
+            loadIr(modulesStructure, irFactory, filesToLower, loadFunctionInterfacesIntoStdlib = true)
+        }
 
     return compileIr(
         moduleFragment = moduleFragment,
