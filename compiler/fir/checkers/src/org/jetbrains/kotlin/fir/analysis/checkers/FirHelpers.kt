@@ -49,6 +49,7 @@ import org.jetbrains.kotlin.resolve.AnnotationTargetList
 import org.jetbrains.kotlin.resolve.AnnotationTargetListForDeprecation
 import org.jetbrains.kotlin.resolve.AnnotationTargetLists
 import org.jetbrains.kotlin.types.AbstractTypeChecker
+import org.jetbrains.kotlin.types.ConstantValueKind
 import org.jetbrains.kotlin.types.TypeApproximatorConfiguration
 import org.jetbrains.kotlin.types.model.KotlinTypeMarker
 import org.jetbrains.kotlin.types.model.TypeCheckerProviderContext
@@ -1089,4 +1090,31 @@ context(context: CheckerContext)
 fun FirExpression.isDispatchReceiver(): Boolean {
     val parentElement = context.containingElements.elementAtOrNull(context.containingElements.size - 2)
     return parentElement is FirQualifiedAccessExpression && parentElement.dispatchReceiver == this
+}
+
+/**
+ * Determines if there is a potential ambiguity in interpreting the given expression as an integer literal or an integer literal operator call
+ *
+ * The problem is the integer literal (or operator call) is a union type [Long], [Int], [Short], [Byte]
+ * and only the resolving disambiguate it to a particular type. This sometimes depends on the context.
+ * The `as` and `toInt` expressions *always* narrow down the integer literal type and in some contexts it can affect resolution.
+ * Since checkers don't have full-fledged info about the resolution, the redundancy diagnostics on integer literals should not be reported.
+ *
+ * @param this the left-hand side expression to be checked (`lhs.toInt()` or `lhs as Int`)
+ * @return `true` if it could cause ambiguity and neither [FirErrors.USELESS_CAST] nor [FirErrors.REDUNDANT_CALL_OF_CONVERSION_METHOD] should be reported.
+ */
+fun FirExpression.hasIntegerLiteralAmbiguity(): Boolean {
+    // The leftmost argument defines the type of the entire integer operation.
+    // Moreover, the mixing of types (for example, `2U * 4`) is prohibited.
+    fun unwrapLeftmostIntegerOperatorCallExpression(expression: FirExpression?): FirLiteralExpression? {
+        return when (expression) {
+            is FirLiteralExpression -> expression
+            is FirIntegerLiteralOperatorCall -> unwrapLeftmostIntegerOperatorCallExpression(expression.dispatchReceiver)
+            else -> null
+        }
+    }
+
+    val potentialIntegerLiteralExpression = unwrapLeftmostIntegerOperatorCallExpression(this)
+
+    return potentialIntegerLiteralExpression?.kind?.let { it == ConstantValueKind.Int || it == ConstantValueKind.UnsignedInt } == true
 }

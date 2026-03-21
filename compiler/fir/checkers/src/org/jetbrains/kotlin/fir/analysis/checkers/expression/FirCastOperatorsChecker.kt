@@ -17,6 +17,7 @@ import org.jetbrains.kotlin.fir.analysis.diagnostics.createOn
 import org.jetbrains.kotlin.fir.expressions.*
 import org.jetbrains.kotlin.fir.firPlatformSpecificCastChecker
 import org.jetbrains.kotlin.fir.isEnabled
+import org.jetbrains.kotlin.fir.isPrimitiveNumberOrUnsignedNumberType
 import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.types.*
 
@@ -156,12 +157,8 @@ object FirCastOperatorsChecker : FirTypeOperatorCallChecker(MppCheckerKind.Commo
         val areBothTypesNullable = l.smartCastType.canBeNull(context.session) && r.canBeNull(context.session)
 
         when (applicability) {
-            Applicability.IMPOSSIBLE_CAST -> getImpossibilityDiagnostic(l.originalTypeInfo, r, areBothTypesNullable, expression)?.let {
-                reportOn(expression.source, it)
-            }
-            Applicability.USELESS_CAST -> getUselessCastDiagnostic()?.let {
-                reportOn(expression.source, it)
-            }
+            Applicability.IMPOSSIBLE_CAST -> reportImpossibilityDiagnosticIfNeeded(l, r, areBothTypesNullable, expression)
+            Applicability.USELESS_CAST -> reportUselessCastDiagnosticIfNeeded(l, r, expression)
             Applicability.IMPOSSIBLE_IS_CHECK -> report(
                 getImpossibleIsCheckDiagnostic(forceWarning, areBothTypesNullable, expression),
                 context,
@@ -200,25 +197,44 @@ object FirCastOperatorsChecker : FirTypeOperatorCallChecker(MppCheckerKind.Commo
     }
 
     context(context: CheckerContext)
-    private fun getImpossibilityDiagnostic(
-        l: TypeInfo,
+    private fun DiagnosticReporter.reportImpossibilityDiagnosticIfNeeded(
+        l: ArgumentInfo,
         rType: ConeKotlinType,
         areBothTypesNullable: Boolean,
         expression: FirTypeOperatorCall,
-    ) = when {
-        !LanguageFeature.EnableDfaWarningsInK2.isEnabled() -> null
-        context.session.firPlatformSpecificCastChecker.shouldSuppressImpossibleCast(context.session, l.type, rType) -> null
-        areBothTypesNullable -> when (expression.operation) {
-            FirOperation.SAFE_AS -> FirErrors.SAFE_CAST_RELYING_ON_NULL
-            else -> FirErrors.UNSAFE_CAST_RELYING_ON_NULL
+    ) {
+        when {
+            !LanguageFeature.EnableDfaWarningsInK2.isEnabled() -> return
+
+            context.session.firPlatformSpecificCastChecker.shouldSuppressImpossibleCast(context.session, l.originalType, rType) -> return
+
+            areBothTypesNullable -> when (expression.operation) {
+                FirOperation.SAFE_AS -> reportOn(expression.source, FirErrors.SAFE_CAST_RELYING_ON_NULL)
+                else -> reportOn(expression.source, FirErrors.UNSAFE_CAST_RELYING_ON_NULL)
+            }
+
+            ((l.userType as? ConeClassLikeType)?.isPrimitiveNumberOrUnsignedNumberType() == true &&
+                    (rType as? ConeClassLikeType)?.isPrimitiveNumberOrUnsignedNumberType() == true) -> {
+                reportOn(expression.source, FirErrors.NUMERIC_CAST_NEVER_SUCCEEDS_BUT_CAN_BE_REPLACED_WITH_TO_CALL, rType)
+            }
+
+            else -> reportOn(expression.source, FirErrors.CAST_NEVER_SUCCEEDS)
         }
-        else -> FirErrors.CAST_NEVER_SUCCEEDS
     }
 
     context(context: CheckerContext)
-    private fun getUselessCastDiagnostic() = when {
-        !LanguageFeature.EnableDfaWarningsInK2.isEnabled() -> null
-        else -> FirErrors.USELESS_CAST
+    private fun DiagnosticReporter.reportUselessCastDiagnosticIfNeeded(
+        l: ArgumentInfo,
+        rType: ConeKotlinType,
+        expression: FirTypeOperatorCall
+    ) {
+        when {
+            !LanguageFeature.EnableDfaWarningsInK2.isEnabled() -> return
+
+            l.argument.hasIntegerLiteralAmbiguity() -> reportOn(expression.source, FirErrors.INTEGER_LITERAL_CAST_INSTEAD_OF_TO_CALL, rType)
+
+            else -> reportOn(expression.source, FirErrors.USELESS_CAST)
+        }
     }
 
     context(context: CheckerContext)
