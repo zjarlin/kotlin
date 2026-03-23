@@ -8,7 +8,6 @@ package org.jetbrains.kotlin.analysis.stubs
 import org.jetbrains.kotlin.analysis.low.level.api.fir.test.configurators.AnalysisApiFirBinaryTestConfigurator
 import org.jetbrains.kotlin.analysis.test.framework.projectStructure.KtLibraryBinaryDecompiledTestModuleFactory
 import org.jetbrains.kotlin.analysis.test.framework.projectStructure.KtTestModuleFactory
-import org.jetbrains.kotlin.analysis.test.framework.services.MultiplatformTestOutputPrefixProvider
 import org.jetbrains.kotlin.analysis.test.framework.test.configurators.AnalysisApiTestConfigurator
 import org.jetbrains.kotlin.platform.TargetPlatform
 
@@ -29,8 +28,5 @@ abstract class AbstractCompiledStubsTest(defaultTargetPlatform: TargetPlatform) 
     ) : AnalysisApiFirBinaryTestConfigurator() {
         override val testModuleFactory: KtTestModuleFactory
             get() = KtLibraryBinaryDecompiledTestModuleFactory
-
-        override val testPrefixes: List<String>
-            get() = MultiplatformTestOutputPrefixProvider.getPrefixes(listOf(), defaultTargetPlatform)
     }
 }

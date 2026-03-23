@@ -13,9 +13,9 @@ import org.jetbrains.kotlin.analysis.api.standalone.base.projectStructure.Analys
 import org.jetbrains.kotlin.analysis.api.standalone.base.projectStructure.FirStandaloneServiceRegistrar
 import org.jetbrains.kotlin.analysis.low.level.api.fir.test.base.AnalysisApiFirTestServiceRegistrar
 import org.jetbrains.kotlin.analysis.low.level.api.fir.test.base.configureOptionalTestCompilerPlugin
+import org.jetbrains.kotlin.analysis.test.data.manager.withAdditionalVariant
 import org.jetbrains.kotlin.analysis.test.framework.projectStructure.KtTestModuleStructure
 import org.jetbrains.kotlin.analysis.test.framework.projectStructure.TestModuleStructureFactory
-import org.jetbrains.kotlin.analysis.test.framework.services.MultiplatformTestOutputPrefixProvider
 import org.jetbrains.kotlin.analysis.test.framework.services.configuration.AnalysisApiBinaryLibraryIndexingMode
 import org.jetbrains.kotlin.analysis.test.framework.services.configuration.AnalysisApiIndexingConfiguration
 import org.jetbrains.kotlin.analysis.test.framework.services.libraries.configurePlatformEnvironmentConfigurators
@@ -45,10 +45,13 @@ abstract class AnalysisApiFirSourceLikeTestConfigurator(
     }
 
     override val testPrefixes: List<String>
-        get() = MultiplatformTestOutputPrefixProvider.getPrefixes(
-            if (analyseInDependentSession) listOf("dependent.fir") else emptyList(),
-            defaultTargetPlatform
-        )
+        get() {
+            return if (!analyseInDependentSession) {
+                super.testPrefixes
+            } else {
+                super.testPrefixes.withAdditionalVariant("dependent.fir")
+            }
+        }
 
     override val serviceRegistrars: List<AnalysisApiServiceRegistrar<TestServices>> = listOf(
         AnalysisApiBaseTestServiceRegistrar,

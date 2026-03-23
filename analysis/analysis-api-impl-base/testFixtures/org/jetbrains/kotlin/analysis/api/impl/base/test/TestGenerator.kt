@@ -204,7 +204,10 @@ private fun AnalysisApiTestGroup.generateAnalysisApiNonComponentsTests() {
     group(filter = testModuleKindIs(TestModuleKind.Source, TestModuleKind.ScriptSource)) {
         group("symbols", filter = analysisSessionModeIs(AnalysisSessionMode.Normal)) {
             fun TestGroup.TestClass.symbolsModel(data: AnalysisApiTestConfiguratorFactoryData, path: String) {
-                if (data.analysisApiMode == AnalysisApiMode.Standalone || data.frontend == FrontendKind.Fe10) {
+                if (data.analysisApiMode == AnalysisApiMode.Standalone
+                    || data.frontend == FrontendKind.Fe10
+                    || data.targetPlatform != TargetPlatformEnum.JVM
+                ) {
                     model(data, path, excludeDirsRecursively = listOf("withTestCompilerPluginEnabled"))
                 } else {
                     model(data, path)
@@ -219,26 +222,16 @@ private fun AnalysisApiTestGroup.generateAnalysisApiNonComponentsTests() {
                 symbolsModel(it, "symbolByJavaPsi")
             }
 
-            test<AbstractSingleSymbolByPsiTest> {
+            test<AbstractSingleSymbolByPsiTest>(
+                targetPlatforms = listOf(
+                    TargetPlatformEnum.JVM,
+                    TargetPlatformEnum.JS,
+                    TargetPlatformEnum.Wasm,
+                    TargetPlatformEnum.WasmWasi,
+                    TargetPlatformEnum.Common
+                )
+            ) {
                 symbolsModel(it, "singleSymbolByPsi")
-            }
-
-            group(filter = frontendIs(FrontendKind.Fir)) {
-                test<AbstractSingleSymbolByPsiTest>(targetPlatform = TargetPlatformEnum.JS) {
-                    model(it, "singleSymbolByPsi", excludeDirsRecursively = listOf("withTestCompilerPluginEnabled"))
-                }
-
-                test<AbstractSingleSymbolByPsiTest>(targetPlatform = TargetPlatformEnum.Wasm) {
-                    model(it, "singleSymbolByPsi", excludeDirsRecursively = listOf("withTestCompilerPluginEnabled"))
-                }
-
-                test<AbstractSingleSymbolByPsiTest>(targetPlatform = TargetPlatformEnum.WasmWasi) {
-                    model(it, "singleSymbolByPsi", excludeDirsRecursively = listOf("withTestCompilerPluginEnabled"))
-                }
-
-                test<AbstractSingleSymbolByPsiTest>(targetPlatform = TargetPlatformEnum.Common) {
-                    model(it, "singleSymbolByPsi", excludeDirsRecursively = listOf("withTestCompilerPluginEnabled"))
-                }
             }
 
             test<AbstractSymbolRestoreFromDifferentModuleTest> {
