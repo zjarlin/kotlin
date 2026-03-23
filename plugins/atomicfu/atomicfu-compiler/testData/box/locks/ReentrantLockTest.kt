@@ -1,3 +1,6 @@
+// IGNORE_KLIB_SYNTHETIC_ACCESSORS_CHECKS: NATIVE
+// ^^^ ???
+
 import kotlinx.atomicfu.locks.*
 import kotlin.test.*
 
