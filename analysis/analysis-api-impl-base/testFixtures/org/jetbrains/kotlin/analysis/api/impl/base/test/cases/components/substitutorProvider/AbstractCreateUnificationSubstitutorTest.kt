@@ -7,14 +7,18 @@ package org.jetbrains.kotlin.analysis.api.impl.base.test.cases.components.substi
 
 import org.jetbrains.kotlin.analysis.api.components.KaSubstitutorProvider
 import org.jetbrains.kotlin.analysis.api.impl.base.test.cases.components.stringRepresentation
+import org.jetbrains.kotlin.analysis.api.types.KaSubstitutor
+import org.jetbrains.kotlin.analysis.api.types.KaType
 import org.jetbrains.kotlin.analysis.test.framework.base.AbstractAnalysisApiBasedTest
 import org.jetbrains.kotlin.analysis.test.framework.projectStructure.KtTestModule
 import org.jetbrains.kotlin.analysis.test.framework.services.expressionMarkerProvider
 import org.jetbrains.kotlin.analysis.utils.printer.prettyPrint
 import org.jetbrains.kotlin.psi.KtExpression
 import org.jetbrains.kotlin.psi.KtFile
+import org.jetbrains.kotlin.test.KtAssert.fail
 import org.jetbrains.kotlin.test.services.TestServices
 import org.jetbrains.kotlin.test.services.assertions
+import org.jetbrains.kotlin.types.Variance
 
 /**
  * A test runner for [KaSubstitutorProvider.createUnificationSubstitutor].
@@ -30,53 +34,57 @@ import org.jetbrains.kotlin.test.services.assertions
 abstract class AbstractCreateUnificationSubstitutorTest : AbstractAnalysisApiBasedTest() {
     override fun doTestByMainFile(mainFile: KtFile, mainModule: KtTestModule, testServices: TestServices) {
         copyAwareAnalyzeForTest(mainFile) { contextFile ->
-            val baseToTargetPairs = testServices.expressionMarkerProvider.getAllCarets(mainFile).map { caret ->
-                val (id, _) = caret.qualifier.split("_")
-                id to caret
-            }.groupBy({ it.first }, { it.second })
-                .map { (_, carets) ->
-                    val base = carets.single { it.qualifier.endsWith("_base") }
-                    val target = carets.single { it.qualifier.endsWith("_target") }
-                    val baseExprType =
-                        testServices.expressionMarkerProvider.getBottommostElementOfTypeAtCaret<KtExpression>(
-                            contextFile,
-                            base.qualifier
-                        ).expressionType ?: error("No type for ${base.qualifier}")
+            val baseToTargetPairs = buildList {
+                for (caretIndex in 1..<Int.MAX_VALUE) {
+                    fun getExpressionType(caretKind: String): KaType? {
+                        val caretQualifier = "${caretIndex}_${caretKind}"
+                        val expression = testServices.expressionMarkerProvider
+                            .getBottommostElementOfTypeAtCaretOrNull<KtExpression>(contextFile, caretQualifier)
+                            ?: return null
 
-                    val targetExprType =
-                        testServices.expressionMarkerProvider.getBottommostElementOfTypeAtCaret<KtExpression>(
-                            contextFile,
-                            target.qualifier
-                        ).expressionType ?: error("No type for ${target.qualifier}")
+                        return expression.expressionType ?: error("No type for $caretQualifier")
+                    }
 
-                    baseExprType to targetExprType
+                    val baseExpressionType = getExpressionType("base")
+                    val targetExpressionType = getExpressionType("target")
+                    if ((baseExpressionType == null) xor (targetExpressionType == null)) {
+                        // Single type retrieved for the current pair index
+                        val failureText = buildString {
+                            append("Both 'base' and 'target' markers expected for $caretIndex, got ")
+                            append("base = ").append(baseExpressionType?.render(position = Variance.INVARIANT) ?: "null")
+                            append(", target = ").append(targetExpressionType?.render(position = Variance.INVARIANT) ?: "null")
+                        }
+                        fail(failureText)
+                    } else if (baseExpressionType == null) {
+                        // No types found for the current index, assuming there are no more pairs
+                        break
+                    }
+
+                    add(baseExpressionType to targetExpressionType!!)
                 }
+            }
 
             val substitutorStrict = createUnificationSubstitutor(baseToTargetPairs, isStrict = true)
             val substitutorNonStrict = createUnificationSubstitutor(baseToTargetPairs, isStrict = false)
 
             val result = prettyPrint {
-                appendLine("STRICT:")
-                appendLine("Substitutor: ${stringRepresentation(substitutorStrict)}")
-                if (substitutorStrict != null) {
-                    appendLine("Substituted pairs:")
-                    baseToTargetPairs.forEach { (baseType, targetType) ->
-                        val substitutedBaseType = substitutorStrict.substitute(baseType)
-                        val substitutedTargetType = substitutorStrict.substitute(targetType)
-                        appendLine("$substitutedBaseType <: $substitutedTargetType (Original: $baseType <: $targetType)")
+                fun renderActual(substitutor: KaSubstitutor?) {
+                    appendLine("Substitutor: ${stringRepresentation(substitutor)}")
+                    if (substitutor != null) {
+                        appendLine("Substituted pairs:")
+                        baseToTargetPairs.forEach { (baseType, targetType) ->
+                            val substitutedBaseType = substitutor.substitute(baseType)
+                            val substitutedTargetType = substitutor.substitute(targetType)
+                            appendLine("$substitutedBaseType <: $substitutedTargetType (Original: $baseType <: $targetType)")
+                        }
                     }
                 }
+
+                appendLine("STRICT:")
+                renderActual(substitutorStrict)
                 appendLine()
                 appendLine("NON-STRICT:")
-                appendLine("Substitutor: ${stringRepresentation(substitutorNonStrict)}")
-                if (substitutorNonStrict != null) {
-                    appendLine("Substituted pairs:")
-                    baseToTargetPairs.forEach { (baseType, targetType) ->
-                        val substitutedBaseType = substitutorNonStrict.substitute(baseType)
-                        val substitutedTargetType = substitutorNonStrict.substitute(targetType)
-                        appendLine("$substitutedBaseType <: $substitutedTargetType (Original: $baseType <: $targetType)")
-                    }
-                }
+                renderActual(substitutorNonStrict)
             }
 
             testServices.assertions.assertEqualsToTestOutputFile(result)
