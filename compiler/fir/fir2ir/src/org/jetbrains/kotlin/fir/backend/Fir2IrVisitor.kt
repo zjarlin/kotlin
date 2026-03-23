@@ -615,7 +615,11 @@ class Fir2IrVisitor(
         functionTypeConversionExpression: FirFunctionTypeConversionExpression,
         data: Any?
     ): IrElement {
-        return convertToIrExpression(functionTypeConversionExpression.expression)
+        return convertToIrExpression(functionTypeConversionExpression.expression).let { convertedOriginalExpression ->
+            with(c.adapterGenerator) {
+                convertedOriginalExpression.applyFunctionTypeConversion(functionTypeConversionExpression)
+            }
+        }
     }
 
     override fun visitVarargArgumentsExpression(varargArgumentsExpression: FirVarargArgumentsExpression, data: Any?): IrElement {
