@@ -315,6 +315,14 @@ fun main(args: Array<String>) {
             testClass<AbstractSourceTypeArgumentAnnotationCollectionTest> {
                 model("annotationPlacement", pattern = TestGeneratorUtil.KT)
             }
+
+            testClass<AbstractSourceDesignationByPsiTest> {
+                model("designationByPsi", pattern = TestGeneratorUtil.KT)
+            }
+
+            testClass<AbstractScriptDesignationByPsiTest> {
+                model("designationByPsi", pattern = TestGeneratorUtil.KTS)
+            }
         }
 
         testGroup("analysis/low-level-api-fir/tests-gen", "analysis/analysis-api/testData") {
