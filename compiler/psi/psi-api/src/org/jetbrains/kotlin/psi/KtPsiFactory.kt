@@ -1,5 +1,5 @@
 /*
- * Copyright 2000-2018 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -49,22 +49,6 @@ private const val DO_NOT_ANALYZE_NOTIFICATION = "This file was created by KtPsiF
 
 var KtFile.doNotAnalyze: String? by UserDataProperty(Key.create("DO_NOT_ANALYZE"))
 var KtFile.analysisContext: PsiElement? by UserDataProperty(Key.create("ANALYSIS_CONTEXT"))
-private val REPL_SNIPPET_KEY = Key.create<Boolean>("REPL_SNIPPET")
-
-/**
- * Determines whether a [KtScript] should be parsed as a REPL snippet or not.
- */
-@KtExperimentalApi
-val KtScript.isReplSnippet: Boolean
-    get() = this.getCopyableUserData(REPL_SNIPPET_KEY) == true
-
-/**
- * Marks the [KtScript] as a REPL snippet, so it is parsed by the compiler accordingly.
- */
-@KtNonPublicApi
-fun KtScript.markAsReplSnippet() {
-    putCopyableUserData(REPL_SNIPPET_KEY, true)
-}
 
 /**
  * @param markGenerated This needs to be set to true if the `KtPsiFactory` is going to be used for creating elements that are going
