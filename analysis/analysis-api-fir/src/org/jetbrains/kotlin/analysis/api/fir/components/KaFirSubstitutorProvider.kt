@@ -127,45 +127,45 @@ internal class KaFirSubstitutorProvider(
             /**
              * Retrieves all top-level type arguments involved in the signature of [this].
              *
-             * MyClass<A, Pair<B, C>, List<Int>>.unwrapTypeArguments() -> [A, B, C]
+             * MyClass<A, Pair<A, B>, List<Int>>.unwrapTypeArguments() -> {A, B}
              */
-            fun KaType.unwrapTypeArguments(): List<KaTypeParameterSymbol> {
-                return when {
-                    this is KaTypeParameterType -> listOf(symbol)
-                    else -> (this as? KaClassType)?.typeArguments?.mapNotNullTo(mutableSetOf()) { it.type?.unwrapTypeArguments() }
-                        ?.flatten() ?: emptyList()
+            fun KaType.collectTypeParametersFromTheSignature(): Set<KaTypeParameterSymbol> {
+                return when (this) {
+                    is KaTypeParameterType -> setOf(symbol)
+                    is KaClassType -> this.typeArguments.flatMapTo(mutableSetOf()) { typeProjection ->
+                        typeProjection.type?.collectTypeParametersFromTheSignature() ?: emptySet()
+                    }
+                    else -> emptySet()
                 }
             }
 
             /**
              * Retrieves all type parameters [this] depends on. This includes direct type parameters as well as their transitive bounds.
              */
-            fun KaType.getAllTypeParameterDependencies(): List<KaTypeParameterSymbol> {
-                val processingList = unwrapTypeArguments().toMutableList()
-                val result = processingList.toMutableList()
+            fun KaType.getAllTypeParameterDependencies(): Set<KaTypeParameterSymbol> {
+                val processingList = collectTypeParametersFromTheSignature().toMutableList()
+                val result = processingList.toMutableSet()
                 while (processingList.isNotEmpty()) {
                     val typeArgument = processingList.pop()
-                    val upperBounds = typeArgument.upperBounds.flatMap { it.unwrapTypeArguments() }.ifEmpty { continue }
+                    val upperBounds = typeArgument.upperBounds.flatMap { it.collectTypeParametersFromTheSignature() }.ifEmpty { continue }
                     upperBounds.forEach { upperBound ->
-                        if (!result.contains(upperBound)) {
+                        if (result.add(upperBound)) {
                             processingList.add(upperBound)
-                            result.add(upperBound)
                         }
                     }
                 }
-                return result.distinct()
+                return result
             }
 
             if (baseTypesToTargetTypes.isEmpty()) {
                 return KaSubstitutor.Empty(analysisSession.token)
             }
 
-            val targetTypeParameters = baseTypesToTargetTypes.flatMapTo(mutableSetOf()) { (_, targetType) ->
-                targetType.getAllTypeParameterDependencies()
-            }
-
-            val baseTypeParameters = baseTypesToTargetTypes.flatMapTo(mutableSetOf()) { (baseType, _) ->
-                baseType.getAllTypeParameterDependencies()
+            val baseTypeParameters = mutableSetOf<KaTypeParameterSymbol>()
+            val targetTypeParameters = mutableSetOf<KaTypeParameterSymbol>()
+            baseTypesToTargetTypes.forEach { (baseType, targetType) ->
+                baseTypeParameters.addAll(baseType.getAllTypeParameterDependencies())
+                targetTypeParameters.addAll(targetType.getAllTypeParameterDependencies())
             }
 
             /**
