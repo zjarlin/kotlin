@@ -65,6 +65,9 @@ object NativeConflictDeclarationsDiagnosticDispatcher : PlatformConflictDeclarat
 }
 
 object FirNativeObjcOverrideApplicabilityChecker : FirFunctionChecker(MppCheckerKind.Platform) {
+    override val platformSpecificCheckerEnabledInMetadataCompilation: Boolean
+        get() = true
+
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirFunction) {
         if (declaration.hasAnnotation(objCSignatureOverrideClassId, context.session)) {
