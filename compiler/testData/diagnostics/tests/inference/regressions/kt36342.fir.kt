@@ -5,7 +5,7 @@ fun <K> id(arg: K): K = arg
 
 fun test() {
     <!CANNOT_INFER_PARAMETER_TYPE!>id<!>(<!UNRESOLVED_REFERENCE!>unresolved<!>)!!
-    <!UNRESOLVED_REFERENCE!>unresolved<!>!!!!
+    <!UNRESOLVED_REFERENCE!>unresolved<!>!!<!UNNECESSARY_NOT_NULL_ASSERTION!>!!<!>
     try {
         <!CANNOT_INFER_PARAMETER_TYPE!>id<!>(<!UNRESOLVED_REFERENCE!>unresolved<!>)
     } catch (e: Exception) {

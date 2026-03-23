@@ -20,6 +20,7 @@ import org.jetbrains.kotlin.fir.declarations.utils.isInner
 import org.jetbrains.kotlin.fir.declarations.utils.modality
 import org.jetbrains.kotlin.fir.declarations.utils.isReplSnippetDeclaration
 import org.jetbrains.kotlin.fir.declarations.utils.visibility
+import org.jetbrains.kotlin.fir.diagnostics.ConeCannotInferTypeParameterType
 import org.jetbrains.kotlin.fir.diagnostics.ConeRecursiveTypeParameterDuringErasureError
 import org.jetbrains.kotlin.fir.expressions.ExplicitTypeArgumentIfMadeFlexibleSyntheticallyTypeAttribute
 import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
@@ -88,6 +89,8 @@ private fun ConeTypeContext.makesSenseToBeDefinitelyNotNull(
                 newTypeCheckerState(errorTypesEqualToAnything = false, stubTypesEqualToAnything = false), type
             )
         }
+        // Something like 'uninferred T' also makes sense with & Any
+        is ConeErrorType -> type.isUninferredParameter && type.diagnostic is ConeCannotInferTypeParameterType
         // For all other types `T & Any` is the same as `T` without a question mark.
         else -> false
     }

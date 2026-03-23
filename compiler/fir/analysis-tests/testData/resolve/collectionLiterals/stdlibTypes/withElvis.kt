@@ -86,10 +86,10 @@ fun test(
     val _ = id(nid([])) ?: [1, 2, 3]
 
     val _: Set<Int> = [] <!USELESS_ELVIS!>?: []<!>
-    val _: Set<*> = <!CANNOT_INFER_PARAMETER_TYPE!>[]<!> ?: <!CANNOT_INFER_PARAMETER_TYPE!>[]<!>
+    val _: Set<*> = <!CANNOT_INFER_PARAMETER_TYPE!>[]<!> <!USELESS_ELVIS!>?: <!CANNOT_INFER_PARAMETER_TYPE!>[]<!><!>
     val _: Collection<Int> = [] <!USELESS_ELVIS!>?: []<!>
-    val _: MutableCollection<Int> = <!CANNOT_INFER_PARAMETER_TYPE!>[]<!> ?: <!CANNOT_INFER_PARAMETER_TYPE!>[]<!>
-    val _: MutableCollection<Int> = <!CANNOT_INFER_PARAMETER_TYPE!>[]<!> ?: mutableSetOf()
+    val _: MutableCollection<Int> = <!CANNOT_INFER_PARAMETER_TYPE!>[]<!> <!USELESS_ELVIS!>?: <!CANNOT_INFER_PARAMETER_TYPE!>[]<!><!>
+    val _: MutableCollection<Int> = <!CANNOT_INFER_PARAMETER_TYPE!>[]<!> <!USELESS_ELVIS!>?: mutableSetOf()<!>
 }
 
 /* GENERATED_FIR_TAGS: classDeclaration, companionObject, functionDeclaration, localProperty, nullableType,
