@@ -2,7 +2,7 @@
 public abstract @interface Ann /* pkg.Ann*/ {
 }
 
-public final class MyRec /* pkg.MyRec*/ {
+public final class MyRec /* pkg.MyRec*/ /* recordHeader = null */ {
   @org.jetbrains.annotations.NotNull()
   public final java.lang.String component1();//  component1()
 
