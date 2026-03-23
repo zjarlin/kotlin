@@ -104,6 +104,10 @@ fun Project.configureSbomForTarget(
 ) {
     val targetName = target.targetName.capitalize()
 
+    // Much of the following code is duplicated from 'configureSbom()' above.
+    // Without SBOM tests to verify stability, it would be challenging to refactor 'configureSbom()'
+    // with confidence that nothing was broken.
+    // When SBOM tests do exist, these functions should be refactored and combined.
     configure<SpdxSbomExtension> {
         targets.create(targetName) {
             configurations.set(

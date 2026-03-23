@@ -31,10 +31,13 @@ kotlin {
                 project = project,
                 explicitDescription = provider { project.description },
                 explicitName = provider { project.description },
+                // SBOMs are added without a classifier. This means Gradle tries to set packaging to "pom" because there are 2 published
+                // artifacts without classifiers. So we need to be explicit about what packaging is used on each platform.
                 packaging = when (platformType) {
                     KotlinPlatformType.common, KotlinPlatformType.jvm -> "jar"
                     KotlinPlatformType.js, KotlinPlatformType.native, KotlinPlatformType.wasm -> "klib"
-                    KotlinPlatformType.androidJvm -> error("unexpected platform type")
+                    // An Android JVM target is redundant and not expected.
+                    KotlinPlatformType.androidJvm -> error("unexpected platform type; was a JVM android target added accidentally?")
                 },
             )
         }
