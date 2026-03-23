@@ -82,14 +82,13 @@ class KlibSerializerNativeCliFacade(
         val serializedOutput = NativeIrSerializationPipelinePhase.executePhase(input) ?: return null
         val output = NativeKlibWritingPipelinePhase.executePhase(serializedOutput)
         val outputFile = File(output.outputKlibPath)
-        updateTestConfiguration(input.configuration, module, input.fir2IrOutput.fir2irActualizedResult.irModuleFragment, outputFile)
+        updateTestConfiguration(input.configuration, module, outputFile)
         return BinaryArtifacts.KLib(outputFile, input.configuration.diagnosticsCollector)
     }
 
     private fun updateTestConfiguration(
         configuration: CompilerConfiguration,
         module: TestModule,
-        irModuleFragment: IrModuleFragment,
         outputFile: File
     ) {
         val allLibraries = loadNativeKlibsInTestPipeline(
