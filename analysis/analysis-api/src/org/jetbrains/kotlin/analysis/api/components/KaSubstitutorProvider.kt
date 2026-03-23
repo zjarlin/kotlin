@@ -62,9 +62,9 @@ public interface KaSubstitutorProvider : KaSessionComponent {
      * Both [baseType] and [targetType] can be of any type, and the [baseType] doesn't have to be a subtype of the [targetType].
      *
      * [createUnificationSubstitutor] creates a constraint system and adds all the required bounds for `targetType <: baseType`.
-     * If there were no contradictions found in the constraint system, the resulting substitutor is non-null. Otherwise, `null` is returned.
-     * If there are no type parameters involved in the provided types and [baseType] is a subtype of [targetType],
-     * [KaSubstitutor.Empty] is returned.
+     * - If there were no contradictions found in the constraint system, the resulting substitutor is non-null. Otherwise, `null` is returned.
+     * - If there are no type parameters involved in the provided types and [baseType] is a subtype of [targetType],
+     *   [KaSubstitutor.Empty] is returned.
      *
      * The semantic of the resulting [KaSubstitutor] is as follows: When applied to the [baseType] and the [targetType],
      * the [baseType] "fits" into its [targetType], i.e., the transformed [baseType] can be passed as a [targetType] without
@@ -113,9 +113,11 @@ public interface KaSubstitutorProvider : KaSessionComponent {
      *
      * [createUnificationSubstitutor] creates a constraint system and adds all the required bounds (base type <: target type) for each type
      * pair from [baseTypesToTargetTypes].
-     * If there were no contradictions found in the constraint system, the resulting substitutor is non-null. Otherwise, `null` is returned.
-     * If there are no type parameters involved in the provided types and every base element is a subtype of its target element,
-     * [KaSubstitutor.Empty] is returned.
+     * - If there were no contradictions found in the constraint system, the resulting substitutor is non-null. Otherwise, `null` is returned.
+     * - If there are no type parameters involved in the provided types and every base element is a subtype of its target element,
+     *   [KaSubstitutor.Empty] is returned.
+     * - If [baseTypesToTargetTypes] list is empty, [KaSubstitutor.Empty] is returned, as there can be no contradictions
+     *   without any contraints.
      *
      * The semantic of the resulting [KaSubstitutor] is as follows: When applied to a base type and a target type, the base type "fits" into
      * its target type, i.e., the transformed base type can be passed as a target type without violating any type constraints.
