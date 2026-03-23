@@ -3,7 +3,7 @@ public abstract @interface Ann /* pkg.Ann*/ {
 }
 
 @kotlin.jvm.JvmRecord()
-public final class MyRec /* pkg.MyRec*/ extends java.lang.Record {
+public final class MyRec /* pkg.MyRec*/ /* recordHeader = null */ extends java.lang.Record {
   @org.jetbrains.annotations.NotNull()
   private final @org.jetbrains.annotations.NotNull() java.lang.String gender;
 
