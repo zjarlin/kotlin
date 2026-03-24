@@ -32,12 +32,12 @@ public func accept_suspend_function_type(
         let originalBlock = block
         return { __continuationPtr, __exceptionPtr, __cancellationPtr in
             let __continuation: (Swift.Int32) -> Swift.Void = {
-        let pointerToBlock = __continuationPtr
-        return { _1 in return { main_internal_functional_type_caller_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Int32__(pointerToBlock, _1); return () }() }
+        let closureHolder = KotlinRuntime.KotlinBase.__createClassWrapper(externalRCRef: __continuationPtr)!
+        return { _1 in return { main_internal_functional_type_caller_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Int32__(closureHolder.__externalRCRef()!, _1); return () }() }
     }()
             let __exception: (Swift.Error) -> Swift.Void = {
-        let pointerToBlock = __exceptionPtr
-        return { _1 in return { main_internal_functional_type_caller_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Error__(pointerToBlock, _1); return () }() }
+        let closureHolder = KotlinRuntime.KotlinBase.__createClassWrapper(externalRCRef: __exceptionPtr)!
+        return { _1 in return { main_internal_functional_type_caller_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Error__(closureHolder.__externalRCRef()!, _1); return () }() }
     }()
             let __cancellation: KotlinCoroutineSupport.KotlinTask = KotlinCoroutineSupport.KotlinTask.__createClassWrapper(externalRCRef: __cancellationPtr)
 
@@ -95,7 +95,7 @@ public func produce_flow() -> any KotlinCoroutineSupport.KotlinTypedFlow<Swift.I
 }
 public func produce_function() -> (Swift.Int32) async throws -> Swift.Int32 {
     return {
-        let pointerToBlock = __root___produce_function()
+        let closureHolder = KotlinRuntime.KotlinBase.__createClassWrapper(externalRCRef: __root___produce_function())!
         return { _1 in try await {
         try Task.checkCancellation()
         var cancellation: KotlinCoroutineSupport.KotlinTask! = nil
@@ -108,7 +108,7 @@ public func produce_function() -> (Swift.Int32) async throws -> Swift.Int32 {
                     }
                     cancellation = KotlinCoroutineSupport.KotlinTask(currentTask!)
 
-                    let _: Bool = main_internal_functional_type_caller_SwiftU2EInt32__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Int32__(pointerToBlock, _1, {
+                    let _: Bool = main_internal_functional_type_caller_SwiftU2EInt32__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Int32__(closureHolder.__externalRCRef()!, _1, {
                         let originalBlock = continuation
                         return { arg0 in return { originalBlock(arg0); return true }() }
                     }(), {
@@ -139,8 +139,8 @@ public func produce_function_typealias() async throws -> main.AliasedFunctionTyp
                     let _: Bool = __root___produce_function_typealias({
                         let originalBlock = continuation
                         return { arg0 in return { originalBlock({
-                        let pointerToBlock = arg0
-                        return { _1 in return main_internal_functional_type_caller_SwiftU2EInt32__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Float__(pointerToBlock, _1) }
+                        let closureHolder = KotlinRuntime.KotlinBase.__createClassWrapper(externalRCRef: arg0)!
+                        return { _1 in return main_internal_functional_type_caller_SwiftU2EInt32__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Float__(closureHolder.__externalRCRef()!, _1) }
                     }()); return true }() }
                     }(), {
                         let originalBlock = exception
@@ -169,7 +169,7 @@ public func produce_suspend_function() async throws -> (Swift.Double) async thro
                     let _: Bool = __root___produce_suspend_function({
                         let originalBlock = continuation
                         return { arg0 in return { originalBlock({
-                        let pointerToBlock = arg0
+                        let closureHolder = KotlinRuntime.KotlinBase.__createClassWrapper(externalRCRef: arg0)!
                         return { _1 in try await {
                         try Task.checkCancellation()
                         var cancellation: KotlinCoroutineSupport.KotlinTask! = nil
@@ -182,7 +182,7 @@ public func produce_suspend_function() async throws -> (Swift.Double) async thro
                                     }
                                     cancellation = KotlinCoroutineSupport.KotlinTask(currentTask!)
 
-                                    let _: Bool = main_internal_functional_type_caller_SwiftU2EInt32__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Double__(pointerToBlock, _1, {
+                                    let _: Bool = main_internal_functional_type_caller_SwiftU2EInt32__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Double__(closureHolder.__externalRCRef()!, _1, {
                                         let originalBlock = continuation
                                         return { arg0 in return { originalBlock(arg0); return true }() }
                                     }(), {
@@ -223,7 +223,7 @@ public func produce_suspend_function_typealias() async throws -> main.AliasedAsy
                     let _: Bool = __root___produce_suspend_function_typealias({
                         let originalBlock = continuation
                         return { arg0 in return { originalBlock({
-                        let pointerToBlock = arg0
+                        let closureHolder = KotlinRuntime.KotlinBase.__createClassWrapper(externalRCRef: arg0)!
                         return { _1 in try await {
                         try Task.checkCancellation()
                         var cancellation: KotlinCoroutineSupport.KotlinTask! = nil
@@ -236,7 +236,7 @@ public func produce_suspend_function_typealias() async throws -> main.AliasedAsy
                                     }
                                     cancellation = KotlinCoroutineSupport.KotlinTask(currentTask!)
 
-                                    let _: Bool = main_internal_functional_type_caller_SwiftU2EInt64__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Float__(pointerToBlock, _1, {
+                                    let _: Bool = main_internal_functional_type_caller_SwiftU2EInt64__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Float__(closureHolder.__externalRCRef()!, _1, {
                                         let originalBlock = continuation
                                         return { arg0 in return { originalBlock(arg0); return true }() }
                                     }(), {
@@ -263,7 +263,7 @@ public func produce_suspend_function_typealias() async throws -> main.AliasedAsy
 }
 public func returnSuspendUnit() -> () async throws -> Swift.Void {
     return {
-        let pointerToBlock = __root___returnSuspendUnit()
+        let closureHolder = KotlinRuntime.KotlinBase.__createClassWrapper(externalRCRef: __root___returnSuspendUnit())!
         return { try await {
         try Task.checkCancellation()
         var cancellation: KotlinCoroutineSupport.KotlinTask! = nil
@@ -276,7 +276,7 @@ public func returnSuspendUnit() -> () async throws -> Swift.Void {
                     }
                     cancellation = KotlinCoroutineSupport.KotlinTask(currentTask!)
 
-                    let _: Bool = main_internal_functional_type_caller_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer__(pointerToBlock, {
+                    let _: Bool = main_internal_functional_type_caller_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer__(closureHolder.__externalRCRef()!, {
                         let originalBlock = continuation
                         return { arg0 in return { originalBlock({ arg0; return () }()); return true }() }
                     }(), {

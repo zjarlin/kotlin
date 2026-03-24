@@ -330,8 +330,8 @@ public func produceBoxUpperBound(
 }
 public func returnBoxFun() -> main.BoxFun {
     return {
-        let pointerToBlock = __root___returnBoxFun()
-        return { return main.Box.__createClassWrapper(externalRCRef: main_internal_functional_type_caller_mainU2EBox__TypesOfArguments__Swift_UnsafeMutableRawPointer__(pointerToBlock)) }
+        let closureHolder = KotlinRuntime.KotlinBase.__createClassWrapper(externalRCRef: __root___returnBoxFun())!
+        return { return main.Box.__createClassWrapper(externalRCRef: main_internal_functional_type_caller_mainU2EBox__TypesOfArguments__Swift_UnsafeMutableRawPointer__(closureHolder.__externalRCRef()!)) }
     }()
 }
 public func takeBoxStarProjection(

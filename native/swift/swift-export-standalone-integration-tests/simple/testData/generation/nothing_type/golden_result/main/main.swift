@@ -79,13 +79,13 @@ public func nothingClosureParam(
 }
 public func nothingFunctional() -> () -> Swift.Never {
     return {
-        let pointerToBlock = __root___nothingFunctional()
-        return { return { main_internal_functional_type_caller_SwiftU2ENever__TypesOfArguments__Swift_UnsafeMutableRawPointer__(pointerToBlock); fatalError() }() }
+        let closureHolder = KotlinRuntime.KotlinBase.__createClassWrapper(externalRCRef: __root___nothingFunctional())!
+        return { return { main_internal_functional_type_caller_SwiftU2ENever__TypesOfArguments__Swift_UnsafeMutableRawPointer__(closureHolder.__externalRCRef()!); fatalError() }() }
     }()
 }
 public func nothingFunctionalParam() -> (Swift.Never) -> Swift.String {
     return {
-        let _ = __root___nothingFunctionalParam()
+        let closureHolder = KotlinRuntime.KotlinBase.__createClassWrapper(externalRCRef: __root___nothingFunctionalParam())!
         return { _ in fatalError() }
     }()
 }
@@ -107,14 +107,14 @@ public func nothingOptClosureParam(
 }
 public func nothingOptFunctional() -> () -> Swift.Never? {
     return {
-        let pointerToBlock = __root___nothingOptFunctional()
-        return { return { main_internal_functional_type_caller_SwiftU2EOptionalU3CSwiftU2ENeverU3E__TypesOfArguments__Swift_UnsafeMutableRawPointer__(pointerToBlock); return nil }() }
+        let closureHolder = KotlinRuntime.KotlinBase.__createClassWrapper(externalRCRef: __root___nothingOptFunctional())!
+        return { return { main_internal_functional_type_caller_SwiftU2EOptionalU3CSwiftU2ENeverU3E__TypesOfArguments__Swift_UnsafeMutableRawPointer__(closureHolder.__externalRCRef()!); return nil }() }
     }()
 }
 public func nothingOptFunctionalParam() -> (Swift.Never?) -> Swift.String {
     return {
-        let pointerToBlock = __root___nothingOptFunctionalParam()
-        return { _1 in return main_internal_functional_type_caller_SwiftU2EString__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Optional_Swift_Never___(pointerToBlock, { _1; return true }()) }
+        let closureHolder = KotlinRuntime.KotlinBase.__createClassWrapper(externalRCRef: __root___nothingOptFunctionalParam())!
+        return { _1 in return main_internal_functional_type_caller_SwiftU2EString__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Optional_Swift_Never___(closureHolder.__externalRCRef()!, { _1; return true }()) }
     }()
 }
 public func nullableNothingInput(

@@ -10,12 +10,12 @@ public func accept_suspend_function_type(
         let originalBlock = block
         return { __continuationPtr, __exceptionPtr, __cancellationPtr in
             let __continuation: (Swift.Int32) -> Swift.Void = {
-        let pointerToBlock = __continuationPtr
-        return { _1 in return { main_internal_functional_type_caller_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Int32__(pointerToBlock, _1); return () }() }
+        let closureHolder = KotlinRuntime.KotlinBase.__createClassWrapper(externalRCRef: __continuationPtr)!
+        return { _1 in return { main_internal_functional_type_caller_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Int32__(closureHolder.__externalRCRef()!, _1); return () }() }
     }()
             let __exception: (Swift.Error) -> Swift.Void = {
-        let pointerToBlock = __exceptionPtr
-        return { _1 in return { main_internal_functional_type_caller_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Error__(pointerToBlock, _1); return () }() }
+        let closureHolder = KotlinRuntime.KotlinBase.__createClassWrapper(externalRCRef: __exceptionPtr)!
+        return { _1 in return { main_internal_functional_type_caller_SwiftU2EVoid__TypesOfArguments__Swift_UnsafeMutableRawPointer_Swift_Error__(closureHolder.__externalRCRef()!, _1); return () }() }
     }()
             let __cancellation: KotlinCoroutineSupport.KotlinTask = KotlinCoroutineSupport.KotlinTask.__createClassWrapper(externalRCRef: __cancellationPtr)
 

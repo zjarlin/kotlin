@@ -1200,9 +1200,12 @@ internal sealed class Bridge(
                         add("fatalError()")
                     }
                 }
+                val kotlinBaseName = typeNamer.swiftFqName(SirNominalType(KotlinRuntimeModule.kotlinBase))
+                val closureHolderRef = "closureHolder.__externalRCRef()!"
+                val invokeBody = swiftInvocation.joinToString(";").replace(allArgs.first(), closureHolderRef)
                 return """{
-                |    let ${allArgs.first()} = $valueExpression
-                |    return {$defineArgs ${swiftInvocation.joinToString(";")} }
+                |    let closureHolder = $kotlinBaseName.__createClassWrapper(externalRCRef: $valueExpression)!
+                |    return {$defineArgs $invokeBody }
                 |}()""".trimMargin()
             }
         }
