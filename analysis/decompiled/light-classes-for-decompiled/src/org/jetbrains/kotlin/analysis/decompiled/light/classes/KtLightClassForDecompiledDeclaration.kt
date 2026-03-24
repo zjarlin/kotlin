@@ -24,6 +24,7 @@ import org.jetbrains.kotlin.asJava.classes.*
 import org.jetbrains.kotlin.asJava.isGetEntriesMethod
 import org.jetbrains.kotlin.asJava.isSyntheticValuesOrValueOfMethod
 import org.jetbrains.kotlin.load.java.structure.LightClassOriginKind
+import org.jetbrains.kotlin.psi.KtClass
 import org.jetbrains.kotlin.psi.KtClassOrObject
 
 internal inline fun <R : PsiElement, T> R.cachedValueWithLibraryTracker(
@@ -121,6 +122,34 @@ open class KtLightClassForDecompiledDeclaration(
 
     override fun isEnum(): Boolean = clsDelegate.isEnum
     override fun isRecord(): Boolean = clsDelegate.isRecord
+    override fun getRecordHeader(): PsiRecordHeader? = cachedValueWithLibraryTracker {
+        if (!isRecord) return@cachedValueWithLibraryTracker null
+
+        val primaryConstructor = (kotlinOrigin as? KtClass)?.primaryConstructor
+
+        KtLightRecordHeaderForDecompiledDeclaration(
+            containingClass = this,
+            kotlinOrigin = primaryConstructor,
+        ) { header ->
+            val valueParameters = primaryConstructor?.valueParameters.orEmpty()
+            val constructorParameters = constructors.singleOrNull()?.parameterList?.parameters.orEmpty()
+            val recordComponents = valueParameters.mapIndexedNotNull { index, parameter ->
+                val constructorParameter = constructorParameters.getOrNull(index) ?: return@mapIndexedNotNull null
+                KtLightRecordComponentForDecompiledDeclaration(
+                    constructorParameter = constructorParameter,
+                    recordHeader = header,
+                    containingClass = this,
+                    kotlinOrigin = parameter,
+                )
+            }
+
+            if (recordComponents.isNotEmpty()) recordComponents.toTypedArray() else PsiRecordComponent.EMPTY_ARRAY
+        }
+    }
+
+    override fun getRecordComponents(): Array<PsiRecordComponent> =
+        recordHeader?.recordComponents ?: PsiRecordComponent.EMPTY_ARRAY
+
     override fun getExtendsListTypes(): Array<PsiClassType> = PsiClassImplUtil.getExtendsListTypes(this)
     override fun getTypeParameterList(): PsiTypeParameterList? = clsDelegate.typeParameterList
     override fun isAnnotationType(): Boolean = clsDelegate.isAnnotationType

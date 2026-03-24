@@ -2,7 +2,7 @@
 public abstract @interface Ann /* pkg.Ann*/ {
 }
 
-public final record MyRec /* pkg.MyRec*/() {
+public final record MyRec /* pkg.MyRec*/(@org.jetbrains.annotations.NotNull() java.lang.String name, int age, @org.jetbrains.annotations.NotNull() java.lang.String gender) {
   @org.jetbrains.annotations.NotNull()
   public final java.lang.String component1();//  component1()
 
