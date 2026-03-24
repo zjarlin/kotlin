@@ -168,7 +168,9 @@ fun checkRepeatedAnnotation(
     val annotationsMap = hashMapOf<ConeKotlinType, MutableList<AnnotationUseSiteTarget?>>()
 
     for (annotation in annotations) {
-        val useSiteTarget = annotation.useSiteTarget ?: annotationContainer?.getDefaultUseSiteTarget(annotation)
+        val useSiteTarget = annotation.useSiteTarget.takeIf {
+            it != AnnotationUseSiteTarget.ALL
+        } ?: annotationContainer?.getDefaultUseSiteTarget(annotation)
         val expandedType = annotation.annotationTypeRef.coneType.fullyExpandedType()
         val existingTargetsForAnnotation = annotationsMap.getOrPut(expandedType) { arrayListOf() }
 
