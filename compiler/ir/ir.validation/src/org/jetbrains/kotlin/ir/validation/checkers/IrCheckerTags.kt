@@ -5,7 +5,7 @@
 
 package org.jetbrains.kotlin.ir.validation.checkers
 
-// Maker annotations to group related checkers together. Can be passed to -Xdisable-ir-checkers instead of individual checkers.
+// Marker annotations to group related checkers together. Can be passed to -Xdisable-ir-checkers instead of individual checkers.
 
 @Target(AnnotationTarget.CLASS)
 annotation class IrVarargCheckers
