@@ -186,6 +186,13 @@ internal class KotlinWrapperPre2_4_0(
                     Path(stringValue) as V
                 }
 
+                CommonCompilerArguments.X_DUMP_DIRECTORY -> {
+                    if (delegate[key] == null) return null as V
+
+                    val stringValue = delegate[key] as String
+                    Path(stringValue) as V
+                }
+
                 CommonCompilerArguments.X_PHASES_TO_DUMP -> {
                     @Suppress("SENSELESS_COMPARISON")
                     if (delegate[key] == null) return emptyList<String>() as V
@@ -300,6 +307,14 @@ internal class KotlinWrapperPre2_4_0(
         ) {
             when (key) {
                 CommonCompilerArguments.KOTLIN_HOME -> {
+                    val pathValue = value as Path?
+                    val stringValue = pathValue?.toFile()?.absolutePath
+                    val stringKey = CommonCompilerArguments.CommonCompilerArgument<String?>(key.id, key.availableSinceVersion)
+
+                    delegate[stringKey] = stringValue
+                }
+
+                CommonCompilerArguments.X_DUMP_DIRECTORY -> {
                     val pathValue = value as Path?
                     val stringValue = pathValue?.toFile()?.absolutePath
                     val stringKey = CommonCompilerArguments.CommonCompilerArgument<String?>(key.id, key.availableSinceVersion)

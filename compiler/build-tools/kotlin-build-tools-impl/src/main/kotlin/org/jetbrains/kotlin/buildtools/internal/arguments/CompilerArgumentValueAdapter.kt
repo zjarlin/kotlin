@@ -78,6 +78,13 @@ private abstract class CommonCompilerArgumentPre2_4_0ValueAdapter : CommonToolAr
                 pathValue.absolutePathStringOrThrow() as V
             }
 
+            CommonCompilerArguments.X_DUMP_DIRECTORY -> {
+                if (value == null) return null as V
+
+                val pathValue = value as Path
+                pathValue.absolutePathStringOrThrow() as V
+            }
+
             CommonCompilerArguments.X_PHASES_TO_DUMP -> {
                 if (value == null) return emptyArray<String>() as V
 
@@ -175,6 +182,13 @@ private abstract class CommonCompilerArgumentPre2_4_0ValueAdapter : CommonToolAr
     override fun <T, V> mapTo(value: V, key: CommonCompilerArgument<V>): T =
         when (key) {
             CommonCompilerArguments.KOTLIN_HOME -> {
+                if (value == null) return null as T
+
+                val stringValue = value as String
+                Path(stringValue) as T
+            }
+
+            CommonCompilerArguments.X_DUMP_DIRECTORY -> {
                 if (value == null) return null as T
 
                 val stringValue = value as String
