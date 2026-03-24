@@ -559,10 +559,7 @@ KaNamedFunctionSymbol:
   importableFqName: null
 
 KaNamedFunctionSymbol:
-  annotations: [
-    kotlin/internal/IntrinsicConstEvaluation()
-      psi: null
-  ]
+  annotations: []
   callableId: kotlin/Int.dec
   compilerVisibility: Public
   contextParameters: []
@@ -1166,10 +1163,7 @@ KaNamedFunctionSymbol:
   importableFqName: null
 
 KaNamedFunctionSymbol:
-  annotations: [
-    kotlin/internal/IntrinsicConstEvaluation()
-      psi: null
-  ]
+  annotations: []
   callableId: kotlin/Int.inc
   compilerVisibility: Public
   contextParameters: []
