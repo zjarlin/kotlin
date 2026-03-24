@@ -296,6 +296,8 @@ private fun peeholeAdapt(
                 when (operationKindId) {
                     // OperationKind.IS
                     3 -> instructions.set(insn, TypeInsnNode(Opcodes.INSTANCEOF, typeParameterValue.boxedInternalName))
+                    // OperationKind.JAVA_CLASS
+                    4 -> instructions.set(insn, LdcInsnNode(Type.getObjectType(typeParameterValue.boxedInternalName)))
                     else -> error("unsupported reified type operation kind: $operationKindId")
                 }
             }
