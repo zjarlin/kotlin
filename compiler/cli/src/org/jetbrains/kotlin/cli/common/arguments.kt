@@ -63,13 +63,13 @@ fun CompilerConfiguration.setupCommonArguments(
         )
     }
     put(CommonConfigurationKeys.DISABLE_IR_CHECKERS, arguments.disableIrCheckers.toList())
-    if (arguments.additionalIrCheckers.isNotEmpty() && irVerificationMode == IrVerificationMode.NONE) {
+    if (arguments.enableAdditionalIrCheckers.isNotEmpty() && irVerificationMode == IrVerificationMode.NONE) {
         this.report(
             COMPILER_ARGUMENTS_WARNING,
             "'-Xadditional-ir-checkers' has no effect unless '-Xverify-ir=warning' or '-Xverify-ir=error' is specified"
         )
     }
-    put(CommonConfigurationKeys.ADDITIONAL_IR_CHECKERS, arguments.additionalIrCheckers.toList())
+    put(CommonConfigurationKeys.ADDITIONAL_IR_CHECKERS, arguments.enableAdditionalIrCheckers.toList())
 
     @Suppress("DEPRECATION")
     if (arguments.useFirExperimentalCheckers) {

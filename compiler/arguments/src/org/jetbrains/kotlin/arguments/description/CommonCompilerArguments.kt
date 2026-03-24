@@ -548,9 +548,9 @@ val actualCommonCompilerArguments by compilerArgumentsLevel(CompilerArgumentsLev
     }
 
     compilerArgument {
-        name = "Xadditional-ir-checkers"
+        name = "Xenable-additional-ir-checkers"
         description = ("A list of IR checkers to enable, specified by a simple name of the checker class.\n" +
-                "It may only be used with specific checkers that are not enabled by default, and which are prepared to be enabled this way." +
+                "It may only be used with specific checkers that are not enabled by default, and which are prepared to be enabled this way. " +
                 "Only has effect if '-Xverify-ir' is not 'none'."
                 ).asReleaseDependent()
         valueDescription = "<checker1>,<checker2>".asReleaseDependent()

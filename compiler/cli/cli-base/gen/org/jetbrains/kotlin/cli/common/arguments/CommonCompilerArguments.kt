@@ -96,18 +96,6 @@ This flag partially enables functionality of `-Xexplicit-api` flag, so please do
         }
 
     @Argument(
-        value = "-Xadditional-ir-checkers",
-        valueDescription = "<checker1>,<checker2>",
-        description = """A list of IR checkers to enable, specified by a simple name of the checker class.
-It may only be used with specific checkers that are not enabled by default, and which are prepared to be enabled this way.Only has effect if '-Xverify-ir' is not 'none'.""",
-    )
-    var additionalIrCheckers: Array<String> = emptyArray()
-        set(value) {
-            checkFrozen()
-            field = value
-        }
-
-    @Argument(
         value = "-Xallow-any-scripts-in-source-roots",
         description = "Allow compiling scripts along with regular Kotlin sources.",
     )
@@ -426,6 +414,18 @@ Example: `path/to/dir/*.log` creates logs like `path/to/dir/my-module_2025-06-20
         set(value) {
             checkFrozen()
             field = if (value.isNullOrEmpty()) null else value
+        }
+
+    @Argument(
+        value = "-Xenable-additional-ir-checkers",
+        valueDescription = "<checker1>,<checker2>",
+        description = """A list of IR checkers to enable, specified by a simple name of the checker class.
+It may only be used with specific checkers that are not enabled by default, and which are prepared to be enabled this way. Only has effect if '-Xverify-ir' is not 'none'.""",
+    )
+    var enableAdditionalIrCheckers: Array<String> = emptyArray()
+        set(value) {
+            checkFrozen()
+            field = value
         }
 
     @Argument(
