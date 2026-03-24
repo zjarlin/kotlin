@@ -153,7 +153,7 @@ object FirAnnotationChecker : FirBasicDeclarationChecker(MppCheckerKind.Common) 
                 is FirPropertyAccessor if declaration.isGetter && declaration.hasNoReceivers() -> "getters" to declaration.returnTypeRef.coneType
                 else -> return
             }
-            ALL -> TODO() // How @all: interoperates with ValueClasses feature?
+            ALL -> return // TODO: how @all: interoperates with ValueClasses feature?
         }
         reportIfMfvc(annotation, hint, type)
     }
