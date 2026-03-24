@@ -1,5 +1,6 @@
 // RUN_PIPELINE_TILL: FRONTEND
 // ISSUE: KT-85005
+// FIR_DUMP
 
 annotation class A
 
