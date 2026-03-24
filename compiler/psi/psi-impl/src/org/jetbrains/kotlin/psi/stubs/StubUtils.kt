@@ -34,16 +34,16 @@ object StubUtils {
     }
 
     @JvmStatic
-    internal fun serializeKdocText(dataStream: StubOutputStream, kdocText: String?) {
-        dataStream.writeBoolean(kdocText != null)
+    internal fun StubOutputStream.serializeKdocText(kdocText: String?) {
+        writeBoolean(kdocText != null)
         if (kdocText != null) {
-            dataStream.writeUTFFast(kdocText)
+            writeUTFFast(kdocText)
         }
     }
 
     @JvmStatic
-    internal fun deserializeKdocText(dataStream: StubInputStream): String? {
-        return if (dataStream.readBoolean()) dataStream.readUTFFast() else null
+    internal fun StubInputStream.deserializeKdocText(): String? {
+        return if (readBoolean()) readUTFFast() else null
     }
 
     @JvmStatic

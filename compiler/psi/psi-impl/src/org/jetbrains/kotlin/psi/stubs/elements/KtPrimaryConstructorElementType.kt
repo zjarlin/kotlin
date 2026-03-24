@@ -11,7 +11,8 @@ import com.intellij.util.io.StringRef
 import org.jetbrains.annotations.NonNls
 import org.jetbrains.kotlin.psi.KtPrimaryConstructor
 import org.jetbrains.kotlin.psi.stubs.KotlinConstructorStub
-import org.jetbrains.kotlin.psi.stubs.StubUtils
+import org.jetbrains.kotlin.psi.stubs.StubUtils.deserializeKdocText
+import org.jetbrains.kotlin.psi.stubs.StubUtils.serializeKdocText
 import org.jetbrains.kotlin.psi.stubs.impl.KotlinPrimaryConstructorStubImpl
 import java.io.IOException
 
@@ -34,13 +35,13 @@ class KtPrimaryConstructorElementType(@NonNls debugName: String) :
     @Throws(IOException::class)
     override fun serialize(stub: KotlinPrimaryConstructorStubImpl, dataStream: StubOutputStream) {
         dataStream.writeName(stub.name)
-        StubUtils.serializeKdocText(dataStream, stub.kdocText)
+        dataStream.serializeKdocText(stub.kdocText)
     }
 
     @Throws(IOException::class)
     override fun deserialize(dataStream: StubInputStream, parentStub: StubElement<*>): KotlinPrimaryConstructorStubImpl {
         val name = dataStream.readName()
-        val kdocText = StubUtils.deserializeKdocText(dataStream)
+        val kdocText = dataStream.deserializeKdocText()
         return KotlinPrimaryConstructorStubImpl(
             parent = parentStub,
             containingClassName = name,
