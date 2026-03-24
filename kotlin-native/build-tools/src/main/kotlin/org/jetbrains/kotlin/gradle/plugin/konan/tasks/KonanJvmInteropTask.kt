@@ -19,6 +19,7 @@ import org.gradle.api.tasks.Classpath
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputFile
 import org.gradle.api.tasks.InputFiles
+import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.Nested
 import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.PathSensitive
@@ -133,6 +134,9 @@ open class KonanJvmInteropTask @Inject constructor(
     @get:Nested
     protected val platformManagerProvider = objectFactory.platformManagerProvider(project)
 
+    @get:Internal("Used to provide konan.home for interop generator process")
+    val distributionRoot: DirectoryProperty = objectFactory.directoryProperty().convention(platformManagerProvider.distributionRoot)
+
     @TaskAction
     fun run() {
         outputDirectory.get().asFile.prepareAsOutput()
@@ -145,7 +149,7 @@ open class KonanJvmInteropTask @Inject constructor(
             this.compilerOpts.set(this@KonanJvmInteropTask.compilerOpts)
             this.compilerOpts.addAll(this@KonanJvmInteropTask.headersDirs.asCompilerArguments)
             this.outputDirectory.set(this@KonanJvmInteropTask.outputDirectory)
-            this.distributionRoot.set(platformManagerProvider.distributionRoot)
+            this.distributionRoot.set(this@KonanJvmInteropTask.distributionRoot)
             this.propertiesOverride.set(platformManagerProvider.konanPropertiesOverride)
             this.platformManager.set(platformManagerProvider.platformManager)
         }

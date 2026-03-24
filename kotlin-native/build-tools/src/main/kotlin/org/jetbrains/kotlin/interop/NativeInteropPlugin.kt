@@ -23,6 +23,7 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
 import org.jetbrains.kotlin.gradle.plugin.konan.tasks.KonanJvmInteropTask
 import org.jetbrains.kotlin.konan.target.HostManager
 import org.jetbrains.kotlin.konan.target.TargetWithSanitizer
+import org.jetbrains.kotlin.nativeDistribution.registerNativeBootstrapDistribution
 import org.jetbrains.kotlin.tools.NativePlugin
 import org.jetbrains.kotlin.tools.NativeToolsExtension
 import org.jetbrains.kotlin.tools.ToolExecutionTask
@@ -38,6 +39,7 @@ open class NativeInteropPlugin : Plugin<Project> {
         target.apply<NativePlugin>()
 
         val nativeInteropPlugin = target.extensions.create<NativeInteropExtension>("nativeInteropPlugin")
+        nativeInteropPlugin.useBootstrapNativeDistribution.convention(false)
 
         val cppImplementation = target.configurations.create(CPP_IMPLEMENTATION_CONFIGURATION) {
             isCanBeConsumed = false
@@ -98,10 +100,6 @@ open class NativeInteropPlugin : Plugin<Project> {
         }
 
         target.dependencies {
-            interopStubGenerator(project(":kotlin-native:Interop:StubGenerator"))
-            interopStubGenerator(project(":kotlin-native:endorsedLibraries:kotlinx.cli", "jvmRuntimeElements"))
-            interopStubGeneratorCppRuntime(project(":kotlin-native:libclangInterop"))
-            interopStubGeneratorCppRuntime(project(":kotlin-native:Interop:Runtime"))
             "api"(project(":kotlin-native:Interop:Runtime"))
             "testImplementation"(project(":kotlin-native:Interop:StubGeneratorConsistencyCheck", "tests-jar"))
         }
@@ -109,8 +107,6 @@ open class NativeInteropPlugin : Plugin<Project> {
         val genTask = target.tasks.register<KonanJvmInteropTask>("genInteropStubs") {
             dependsOn(target.extensions.getByType<NativeDependenciesExtension>().hostPlatformDependency)
             dependsOn(target.extensions.getByType<NativeDependenciesExtension>().llvmDependency)
-            interopStubGeneratorClasspath.from(interopStubGenerator)
-            interopStubGeneratorNativeLibraries.from(interopStubGeneratorCppRuntime)
             outputDirectory.set(target.layout.buildDirectory.dir("nativeInteropStubs"))
             defFile.set(target.layout.projectDirectory.file(nativeInteropPlugin.defFileName))
             compilerOpts.set(nativeInteropPlugin.cCompilerArgs)
@@ -181,6 +177,30 @@ open class NativeInteropPlugin : Plugin<Project> {
         }
 
         target.afterEvaluate {
+            val useBootstrapNativeDistribution = nativeInteropPlugin.useBootstrapNativeDistribution.get()
+            if (useBootstrapNativeDistribution) {
+                val bootstrapDistribution = target.registerNativeBootstrapDistribution()
+                genTask.configure {
+                    distributionRoot.set(bootstrapDistribution.map { it.root })
+                    interopStubGeneratorClasspath.from(target.files(bootstrapDistribution.map { it.compilerClasspath }))
+                    interopStubGeneratorNativeLibraries.from(target.files(bootstrapDistribution.map {
+                        it.nativeLibs.asFileTree.matching {
+                            include("**/*.dylib", "**/*.so", "**/*.dll")
+                        }
+                    }))
+                }
+            } else {
+                target.dependencies {
+                    interopStubGenerator(project(":kotlin-native:Interop:StubGenerator"))
+                    interopStubGenerator(project(":kotlin-native:endorsedLibraries:kotlinx.cli", "jvmRuntimeElements"))
+                    interopStubGeneratorCppRuntime(project(":kotlin-native:libclangInterop"))
+                    interopStubGeneratorCppRuntime(project(":kotlin-native:Interop:Runtime"))
+                }
+                genTask.configure {
+                    interopStubGeneratorClasspath.from(interopStubGenerator)
+                    interopStubGeneratorNativeLibraries.from(interopStubGeneratorCppRuntime)
+                }
+            }
             applyFinish(target, bindingsRoot)
         }
     }
