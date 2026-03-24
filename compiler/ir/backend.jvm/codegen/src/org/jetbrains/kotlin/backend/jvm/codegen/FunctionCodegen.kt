@@ -70,7 +70,8 @@ class FunctionCodegen(private val irFunction: IrFunction, private val classCodeg
                 .takeIf {
                     (irFunction.isInline && irFunction.origin != IrDeclarationOrigin.FUNCTION_FOR_DEFAULT_PARAMETER) ||
                             (!isSynthetic && irFunction.origin != IrDeclarationOrigin.LOCAL_FUNCTION_FOR_LAMBDA) ||
-                            (irFunction.origin == JvmLoweredDeclarationOrigin.SUSPEND_IMPL_STATIC_FUNCTION)
+                            (irFunction.origin == JvmLoweredDeclarationOrigin.SUSPEND_IMPL_STATIC_FUNCTION) ||
+                            irFunction.isJvmSpecialized
                 },
             getThrownExceptions(irFunction)?.toTypedArray()
         )

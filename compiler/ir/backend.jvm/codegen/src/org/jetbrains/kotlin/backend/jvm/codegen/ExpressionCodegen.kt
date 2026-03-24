@@ -516,7 +516,7 @@ class ExpressionCodegen(
         val callee = expression.symbol.owner
         require(callee.parent is IrClass) { "Unhandled intrinsic in ExpressionCodegen: ${callee.render()}" }
         val callable = methodSignatureMapper.mapToCallableMethod(expression, irFunction)
-        val callGenerator = getOrCreateCallGenerator(expression, data, callable.signature)
+        val callGenerator = getOrCreateCallGenerator(expression, data, callable)
 
         // Generate LINENUMBER instruction before any stack spilling - otherwise, the spilling will have previous instruction's LINENUMBER
         // See KT-66413.
@@ -535,15 +535,14 @@ class ExpressionCodegen(
             callGenerator.genValueAndPut(parameter, argument, asmType, this, data)
         }
 
-        val parameterAsmTypes = callable.signature.parameters
-        val hasDispatchReceiver = callee.dispatchReceiverParameter != null
+        val hasDispatchReceiver = callee.dispatchReceiverParameter != null && !callable.specializationMap.isSpecialized
 
         for ((parameter, argument) in callee.parameters zip expression.arguments) {
             if (argument == null) error("No argument for parameter ${parameter.render()}:\n${expression.dump()}")
             val type = if (parameter.kind == IrParameterKind.DispatchReceiver) {
                 if (expression.superQualifierSymbol != null) typeMapper.mapTypeAsDeclaration(argument.type) else callable.owner
             } else {
-                parameterAsmTypes[parameter.indexInParameters - if (hasDispatchReceiver) 1 else 0]
+                callable.signature.parameters[parameter.indexInParameters - if (hasDispatchReceiver) 1 else 0]
             }
             handleParameter(parameter, argument, type)
         }
@@ -733,7 +732,16 @@ class ExpressionCodegen(
             }
         } else if (declaration.isVisibleInLVT) {
             declaration.markLineNumber(startOffset = true)
-            pushDefaultValueOnStack(varType, mv)
+            if (declaration.type.isJvmSpecializedGeneric) {
+                mv.invokestatic(
+                    "kotlin/jvm/internal/Intrinsics",
+                    "specializedTypeDefaultValueMarker${declaration.type.genericTypeParameterIndex!!}",
+                    "()Ljava/lang/Object;",
+                    false
+                )
+            } else {
+                pushDefaultValueOnStack(varType, mv)
+            }
             mv.store(index, varType)
         }
 
@@ -754,7 +762,11 @@ class ExpressionCodegen(
         parameterType: IrType,
         data: BlockInfo,
         eraseType: Boolean,
-    ): StackValue = if (expression is IrGetValue) {
+    ): StackValue = if (
+        expression is IrGetValue &&
+        // HACK - figure out a better way. W/o this, InlineOnly calls with specialized values are broken
+        !expression.type.isJvmSpecializedGeneric
+    ) {
         val variableIndex = findLocalIndex(expression.symbol)
         val asmType = frameMap.typeOf(expression.symbol)
         val irValueDeclaration = expression.symbol.owner
@@ -1533,8 +1545,12 @@ class ExpressionCodegen(
     private fun getOrCreateCallGenerator(
         element: IrFunctionAccessExpression,
         data: BlockInfo,
-        signature: JvmMethodSignature
+        callable: IrCallableMethod
     ): IrCallGenerator {
+        if (callable.specializationMap.isSpecialized) {
+            return IrSpecializedCallGenerator(callable.specializationMap)
+        }
+
         // we do not inline into @JvmStatic wrappers to keep bytecode smaller, but for private ones
         // inlining is preferred (compared to the necessity in extra access-method)
         fun IrFunction.isNonPrivateJvmStaticWrapper() =
@@ -1582,7 +1598,7 @@ class ExpressionCodegen(
             this,
             state,
             callee,
-            signature,
+            callable.signature,
             mappings,
             sourceCompiler,
             reifiedTypeInliner,
