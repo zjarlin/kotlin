@@ -3309,19 +3309,19 @@ object FirErrorsDefaultMessages : BaseDiagnosticRendererFactory() {
         map.put(CANNOT_CHECK_FOR_ERASED, "Cannot check for instance of erased type ''{0}''.", RENDER_TYPE)
         map.put(UNSAFE_CAST_RELYING_ON_NULL, "This cast only succeeds when the expression is null. Consider rewriting it explicitly.")
         map.put(SAFE_CAST_RELYING_ON_NULL, "This cast always returns null, even when it succeeds.")
-        val castNeverSucceedsMessage = "This cast can never succeed"
-        map.put(CAST_NEVER_SUCCEEDS, "$castNeverSucceedsMessage.")
+        val castNeverSucceedsMessage = "This cast can never succeed."
+        map.put(CAST_NEVER_SUCCEEDS, castNeverSucceedsMessage)
         map.put(USELESS_CAST, "No cast needed.")
         map.put(UNCHECKED_CAST, "Unchecked cast of ''{0}'' to ''{1}''.", RENDER_TYPE, RENDER_TYPE)
         val toNumberCallTemplate = "''to{0}''"
         map.put(
             NUMERIC_CAST_NEVER_SUCCEEDS_BUT_CAN_BE_REPLACED_WITH_TO_CALL,
-            "$castNeverSucceedsMessage but can be replaced with $toNumberCallTemplate.",
+            "$castNeverSucceedsMessage Use $toNumberCallTemplate to perform numeric conversion.",
             RENDER_TYPE,
         )
         map.put(
             INTEGER_LITERAL_CAST_INSTEAD_OF_TO_CALL,
-            "Use $toNumberCallTemplate to ascribe the integer literal type explicitly.",
+            "Use $toNumberCallTemplate to give the type explicitly.",
             RENDER_TYPE,
         )
         map.put(IMPOSSIBLE_IS_CHECK, "Check for instance is always ''{0}''.", TO_STRING)
