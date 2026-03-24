@@ -26,10 +26,7 @@ public final class ClassWithCompanion {
      *   // signature: <init>()V
      *   private constructor()
      *
-     *   // signature: myStatCompanionMeth_jvmName_name(ILjava/lang/String;Z)Ljava/lang/String;
-     *   @kotlin/jvm/JvmName(name = "myStatCompanionMeth_jvmName_name")
-     *   @kotlin/jvm/JvmExposeBoxed(jvmName = "myStatCompanionMeth_jvmExposeBoxed_name")
-     *   @kotlin/jvm/JvmOverloads
+     *   // signature: companionFun(ILjava/lang/String;Z)Ljava/lang/String;
      *   public final fun companionFun(a: kotlin/Int, @kotlin/IntroducedAt(version = "1") b: kotlin/String (* = ... *), @kotlin/IntroducedAt(version = "2") c: kotlin/Boolean (* = ... *)): kotlin/String
      *
      *   // module name: main
@@ -42,11 +39,8 @@ public final class ClassWithCompanion {
             super();
         }
 
-        @kotlin.jvm.JvmName(name = "myStatCompanionMeth_jvmName_name")
-        @kotlin.jvm.JvmExposeBoxed(jvmName = "myStatCompanionMeth_jvmExposeBoxed_name")
-        @kotlin.jvm.JvmOverloads()
         @org.jetbrains.annotations.NotNull()
-        public final java.lang.String myStatCompanionMeth_jvmName_name(int a, @kotlin.IntroducedAt(version = "1")
+        public final java.lang.String companionFun(int a, @kotlin.IntroducedAt(version = "1")
         @org.jetbrains.annotations.NotNull()
         java.lang.String b, @kotlin.IntroducedAt(version = "2")
         boolean c) {
@@ -81,11 +75,8 @@ public final class ClassWithJvmStaticCompanion {
     }
 
     @kotlin.jvm.JvmStatic()
-    @kotlin.jvm.JvmName(name = "myStatCompanionMeth_jvmName_name")
-    @kotlin.jvm.JvmExposeBoxed(jvmName = "myStatCompanionMeth_jvmExposeBoxed_name")
-    @kotlin.jvm.JvmOverloads()
     @org.jetbrains.annotations.NotNull()
-    public static final java.lang.String myStatCompanionMeth_jvmName_name(int a, @kotlin.IntroducedAt(version = "1")
+    public static final java.lang.String staticCompanionFun(int a, @kotlin.IntroducedAt(version = "1")
     @org.jetbrains.annotations.NotNull()
     java.lang.String b, @kotlin.IntroducedAt(version = "2")
     boolean c) {
@@ -98,11 +89,8 @@ public final class ClassWithJvmStaticCompanion {
      *   // signature: <init>()V
      *   private constructor()
      *
-     *   // signature: myStatCompanionMeth_jvmName_name(ILjava/lang/String;Z)Ljava/lang/String;
-     *   @kotlin/jvm/JvmName(name = "myStatCompanionMeth_jvmName_name")
-     *   @kotlin/jvm/JvmExposeBoxed(jvmName = "myStatCompanionMeth_jvmExposeBoxed_name")
+     *   // signature: staticCompanionFun(ILjava/lang/String;Z)Ljava/lang/String;
      *   @kotlin/jvm/JvmStatic
-     *   @kotlin/jvm/JvmOverloads
      *   public final fun staticCompanionFun(a: kotlin/Int, @kotlin/IntroducedAt(version = "1") b: kotlin/String (* = ... *), @kotlin/IntroducedAt(version = "2") c: kotlin/Boolean (* = ... *)): kotlin/String
      *
      *   // module name: main
@@ -116,11 +104,8 @@ public final class ClassWithJvmStaticCompanion {
         }
 
         @kotlin.jvm.JvmStatic()
-        @kotlin.jvm.JvmName(name = "myStatCompanionMeth_jvmName_name")
-        @kotlin.jvm.JvmExposeBoxed(jvmName = "myStatCompanionMeth_jvmExposeBoxed_name")
-        @kotlin.jvm.JvmOverloads()
         @org.jetbrains.annotations.NotNull()
-        public final java.lang.String myStatCompanionMeth_jvmName_name(int a, @kotlin.IntroducedAt(version = "1")
+        public final java.lang.String staticCompanionFun(int a, @kotlin.IntroducedAt(version = "1")
         @org.jetbrains.annotations.NotNull()
         java.lang.String b, @kotlin.IntroducedAt(version = "2")
         boolean c) {
