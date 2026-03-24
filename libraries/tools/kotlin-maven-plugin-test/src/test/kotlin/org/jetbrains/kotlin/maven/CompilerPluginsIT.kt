@@ -132,7 +132,10 @@ class CompilerPluginsIT : KotlinMavenTestBase() {
     }
 
     @MavenTest
-    @MavenVersions(additional = []) // test-extension uses Plexus component model, incompatible with Maven 4
+    // TODO KT-84463: test-extension under src/it/test-plugins registers as a Plexus component,
+    //  and kotlin-maven-plugin discovers extensions via Plexus container.lookup() (see KotlinCompileMojoBase).
+    //  It seems that both need to be migrated to JSR-330 to run this test with Maven 4 - remove @MavenVersions restriction after.
+    @MavenVersions(additional = [])
     @DisplayName("Custom compiler plugin is configured, loaded, and executed with correct options")
     fun testCustomPlugin(mavenVersion: TestVersions.Maven) {
         testProject("test-plugins", mavenVersion) {
