@@ -148,6 +148,19 @@ internal class FileStructure private constructor(
         }
     }
 
+    fun streamAllDiagnosticsForFile(diagnosticCheckerFilter: DiagnosticCheckerFilter): Sequence<KtPsiDiagnostic> {
+        val structureElements = getAllStructureElements()
+        return sequence {
+            structureElements.forEach { structureElement ->
+                ProgressManager.checkCanceled()
+
+                structureElement.diagnostics.forEach(diagnosticCheckerFilter) { diagnostics ->
+                    this@sequence.yieldAll(diagnostics)
+                }
+            }
+        }
+    }
+
     private fun MutableCollection<KtPsiDiagnostic>.collectDiagnosticsFromStructureElements(
         structureElements: Collection<FileStructureElement>,
         diagnosticCheckerFilter: DiagnosticCheckerFilter,

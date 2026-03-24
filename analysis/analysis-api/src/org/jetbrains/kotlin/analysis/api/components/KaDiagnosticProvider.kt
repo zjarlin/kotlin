@@ -29,6 +29,17 @@ public interface KaDiagnosticProvider : KaSessionComponent {
      * Collects all diagnostics for the given file.
      */
     public fun KtFile.collectDiagnostics(filter: KaDiagnosticCheckerFilter): Collection<KaDiagnosticWithPsi<*>>
+
+    /**
+     * Streams all diagnostics for the given file.
+     *
+     * This is a stream-based version of [collectDiagnostics].
+     */
+    @KaExperimentalApi
+    public fun KtFile.streamDiagnostics(filter: KaDiagnosticCheckerFilter): Sequence<KaDiagnosticWithPsi<*>> {
+        // default implementation
+        return collectDiagnostics(filter).asSequence()
+    }
 }
 
 /**
@@ -88,6 +99,23 @@ context(session: KaSession)
 public fun KtFile.collectDiagnostics(filter: KaDiagnosticCheckerFilter): Collection<KaDiagnosticWithPsi<*>> {
     return with(session) {
         collectDiagnostics(
+            filter = filter,
+        )
+    }
+}
+
+/**
+ * Streams all diagnostics for the given file.
+ *
+ * This is a stream-based version of [collectDiagnostics].
+ */
+// Auto-generated bridge. DO NOT EDIT MANUALLY!
+@KaExperimentalApi
+@KaContextParameterApi
+context(session: KaSession)
+public fun KtFile.streamDiagnostics(filter: KaDiagnosticCheckerFilter): Sequence<KaDiagnosticWithPsi<*>> {
+    return with(session) {
+        streamDiagnostics(
             filter = filter,
         )
     }

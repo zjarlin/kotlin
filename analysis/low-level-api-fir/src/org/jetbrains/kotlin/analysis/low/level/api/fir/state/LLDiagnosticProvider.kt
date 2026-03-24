@@ -16,6 +16,8 @@ interface LLDiagnosticProvider {
      */
     fun collectDiagnostics(file: KtFile, filter: DiagnosticCheckerFilter): List<KtPsiDiagnostic>
 
+    fun streamDiagnostics(file: KtFile, filter: DiagnosticCheckerFilter): Sequence<KtPsiDiagnostic>
+
     /**
      * Returns all compiler diagnostics for the specific [element], matching the [filter].
      * This function is not recursive; diagnostics for nested elements are not returned.
@@ -28,6 +30,10 @@ internal object LLEmptyDiagnosticProvider : LLDiagnosticProvider {
         return emptyList()
     }
 
+    override fun streamDiagnostics(file: KtFile, filter: DiagnosticCheckerFilter): Sequence<KtPsiDiagnostic> {
+        return emptySequence()
+    }
+
     override fun getDiagnostics(element: KtElement, filter: DiagnosticCheckerFilter): List<KtPsiDiagnostic> {
         return emptyList()
     }
@@ -35,12 +41,18 @@ internal object LLEmptyDiagnosticProvider : LLDiagnosticProvider {
 
 internal class LLSourceDiagnosticProvider(
     private val moduleProvider: LLModuleProvider,
-    private val sessionProvider: LLSessionProvider
+    private val sessionProvider: LLSessionProvider,
 ) : LLDiagnosticProvider {
     override fun collectDiagnostics(file: KtFile, filter: DiagnosticCheckerFilter): List<KtPsiDiagnostic> {
         val module = moduleProvider.getModule(file)
         val moduleComponents = sessionProvider.getResolvableSession(module).moduleComponents
         return moduleComponents.diagnosticsCollector.collectDiagnosticsForFile(file, filter)
+    }
+
+    override fun streamDiagnostics(file: KtFile, filter: DiagnosticCheckerFilter): Sequence<KtPsiDiagnostic> {
+        val module = moduleProvider.getModule(file)
+        val moduleComponents = sessionProvider.getResolvableSession(module).moduleComponents
+        return moduleComponents.diagnosticsCollector.streamDiagnosticsForFile(file, filter)
     }
 
     override fun getDiagnostics(element: KtElement, filter: DiagnosticCheckerFilter): List<KtPsiDiagnostic> {

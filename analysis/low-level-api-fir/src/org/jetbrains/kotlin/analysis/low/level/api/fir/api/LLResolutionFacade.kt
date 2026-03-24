@@ -126,6 +126,13 @@ class LLResolutionFacade internal constructor(
         return diagnosticProvider.collectDiagnostics(ktFile, filter)
     }
 
+    internal fun streamDiagnosticsForFile(
+        ktFile: KtFile,
+        filter: DiagnosticCheckerFilter,
+    ): Sequence<KtPsiDiagnostic> {
+        return diagnosticProvider.streamDiagnostics(ktFile, filter)
+    }
+
     internal fun resolveToFirSymbol(ktDeclaration: KtDeclaration, phase: FirResolvePhase): FirBasedSymbol<*> {
         val containingKtFile = ktDeclaration.containingKtFile
         val module = getModule(containingKtFile)
@@ -251,3 +258,4 @@ class LLResolutionFacade internal constructor(
 fun LLResolutionFacade.getModule(element: PsiElement): KaModule {
     return KotlinProjectStructureProvider.getModule(project, element, useSiteModule)
 }
+

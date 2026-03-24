@@ -15,11 +15,12 @@ import org.jetbrains.kotlin.analysis.low.level.api.fir.api.DiagnosticCheckerFilt
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.collectDiagnosticsForFile
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.getDiagnostics
 import org.jetbrains.kotlin.analysis.low.level.api.fir.api.plus
+import org.jetbrains.kotlin.analysis.low.level.api.fir.api.streamDiagnosticsForFile
 import org.jetbrains.kotlin.psi.KtElement
 import org.jetbrains.kotlin.psi.KtFile
 
 internal class KaFirDiagnosticProvider(
-    override val analysisSessionProvider: () -> KaFirSession
+    override val analysisSessionProvider: () -> KaFirSession,
 ) : KaBaseSessionComponent<KaFirSession>(), KaDiagnosticProvider, KaFirSessionComponent {
     override fun KtElement.diagnostics(filter: KaDiagnosticCheckerFilter): Collection<KaDiagnosticWithPsi<*>> = withPsiValidityAssertion {
         getDiagnostics(resolutionFacade, filter.asLLFilter()).map { it.asKaDiagnostic() }
@@ -29,6 +30,11 @@ internal class KaFirDiagnosticProvider(
         filter: KaDiagnosticCheckerFilter,
     ): Collection<KaDiagnosticWithPsi<*>> = withPsiValidityAssertion {
         collectDiagnosticsForFile(resolutionFacade, filter.asLLFilter()).map { it.asKaDiagnostic() }
+    }
+
+    override fun KtFile.streamDiagnostics(filter: KaDiagnosticCheckerFilter): Sequence<KaDiagnosticWithPsi<*>> = withPsiValidityAssertion {
+        streamDiagnosticsForFile(resolutionFacade, this@streamDiagnostics, filter.asLLFilter())
+            .map { it.asKaDiagnostic() }
     }
 
     private fun KaDiagnosticCheckerFilter.asLLFilter() = when (this) {

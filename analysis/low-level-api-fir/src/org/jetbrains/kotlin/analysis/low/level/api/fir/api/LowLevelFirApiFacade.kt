@@ -91,6 +91,13 @@ fun KtFile.collectDiagnosticsForFile(
 ): Collection<KtPsiDiagnostic> =
     resolutionFacade.collectDiagnosticsForFile(this, filter)
 
+fun streamDiagnosticsForFile(
+    resolutionFacade: LLResolutionFacade,
+    ktFile: KtFile,
+    filter: DiagnosticCheckerFilter
+): Sequence<KtPsiDiagnostic> =
+    resolutionFacade.streamDiagnosticsForFile(ktFile, filter)
+
 /**
  * Build [FirElement] node in its final resolved state for a requested element.
  *
