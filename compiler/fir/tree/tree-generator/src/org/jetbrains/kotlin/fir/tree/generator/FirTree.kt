@@ -1062,6 +1062,7 @@ object FirTree : AbstractFirTreeBuilder() {
         parent(expression)
 
         +field("useSiteTarget", annotationUseSiteTargetType, nullable = true, withReplace = true)
+        +field("targetsAll", boolean)
         +field("annotationTypeRef", typeRef, withReplace = true, withTransform = true)
         +field("argumentMapping", annotationArgumentMapping, withReplace = true)
         +typeArguments {

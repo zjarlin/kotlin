@@ -30,6 +30,7 @@ import org.jetbrains.kotlin.fir.types.impl.FirImplicitTypeRefImplWithoutSource
 class FirAnnotationCallBuilder : FirCallBuilder, FirAnnotationContainerBuilder, FirExpressionBuilder {
     override var source: KtSourceElement? = null
     var useSiteTarget: AnnotationUseSiteTarget? = null
+    var targetsAll: Boolean = false
     var annotationTypeRef: FirTypeRef = FirImplicitTypeRefImplWithoutSource
     val typeArguments: MutableList<FirTypeProjection> = mutableListOf()
     override var argumentList: FirArgumentList = FirEmptyArgumentList
@@ -42,6 +43,7 @@ class FirAnnotationCallBuilder : FirCallBuilder, FirAnnotationContainerBuilder, 
         return FirAnnotationCallImpl(
             source,
             useSiteTarget,
+            targetsAll,
             annotationTypeRef,
             typeArguments.toMutableOrEmpty(),
             argumentList,
@@ -80,6 +82,7 @@ inline fun buildAnnotationCallCopy(original: FirAnnotationCall, init: FirAnnotat
     val copyBuilder = FirAnnotationCallBuilder()
     copyBuilder.source = original.source
     copyBuilder.useSiteTarget = original.useSiteTarget
+    copyBuilder.targetsAll = original.targetsAll
     copyBuilder.annotationTypeRef = original.annotationTypeRef
     copyBuilder.typeArguments.addAll(original.typeArguments)
     copyBuilder.argumentList = original.argumentList

@@ -39,6 +39,9 @@ class FirJavaExternalAnnotation @FirImplementationDetail constructor(
     override val annotations: List<FirAnnotation>
         get() = emptyList()
 
+    override val targetsAll: Boolean
+        get() = false
+
     override fun <R, D> acceptChildren(visitor: FirVisitor<R, D>, data: D) {
         annotationTypeRef.accept(visitor, data)
         argumentMapping.accept(visitor, data)

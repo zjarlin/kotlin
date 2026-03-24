@@ -28,6 +28,7 @@ import org.jetbrains.kotlin.fir.visitors.transformInplace
 internal class FirAnnotationImpl(
     override val source: KtSourceElement?,
     override var useSiteTarget: AnnotationUseSiteTarget?,
+    override var targetsAll: Boolean,
     override var annotationTypeRef: FirTypeRef,
     override var argumentMapping: FirAnnotationArgumentMapping,
     override var typeArguments: MutableOrEmptyList<FirTypeProjection>,
@@ -73,6 +74,10 @@ internal class FirAnnotationImpl(
 
     override fun replaceUseSiteTarget(newUseSiteTarget: AnnotationUseSiteTarget?) {
         useSiteTarget = newUseSiteTarget
+    }
+
+    override fun replaceTargetsAll(newTargetsAll: Boolean) {
+        targetsAll = newTargetsAll
     }
 
     override fun replaceAnnotationTypeRef(newAnnotationTypeRef: FirTypeRef) {

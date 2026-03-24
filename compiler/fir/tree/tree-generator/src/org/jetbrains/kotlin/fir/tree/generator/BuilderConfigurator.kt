@@ -126,10 +126,16 @@ class BuilderConfigurator(model: Model) : AbstractFirBuilderConfigurator<Abstrac
 
         builder(annotation) {
             withCopy()
+            default("targetsAll") {
+                value = "false"
+            }
         }
 
         builder(annotationCall) {
             parents += callBuilder
+            default("targetsAll") {
+                value = "false"
+            }
             default("argumentList") {
                 value = "FirEmptyArgumentList"
             }
@@ -142,6 +148,9 @@ class BuilderConfigurator(model: Model) : AbstractFirBuilderConfigurator<Abstrac
 
         builder(errorAnnotationCall) {
             parents += callBuilder
+            default("targetsAll") {
+                value = "false"
+            }
             default("argumentList", "FirEmptyArgumentList")
             default("argumentMapping", "FirEmptyAnnotationArgumentMapping")
             default("annotationTypeRef", "FirImplicitTypeRefImplWithoutSource")

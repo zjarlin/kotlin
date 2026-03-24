@@ -30,6 +30,7 @@ abstract class FirErrorAnnotationCall : FirAnnotationCall(), FirDiagnosticHolder
     abstract override val coneTypeOrNull: ConeKotlinType?
     abstract override val annotations: List<FirAnnotation>
     abstract override val useSiteTarget: AnnotationUseSiteTarget?
+    abstract override val targetsAll: Boolean
     abstract override val annotationTypeRef: FirTypeRef
     abstract override val typeArguments: List<FirTypeProjection>
     abstract override val argumentList: FirArgumentList
@@ -51,6 +52,8 @@ abstract class FirErrorAnnotationCall : FirAnnotationCall(), FirDiagnosticHolder
     abstract override fun replaceAnnotations(newAnnotations: List<FirAnnotation>)
 
     abstract override fun replaceUseSiteTarget(newUseSiteTarget: AnnotationUseSiteTarget?)
+
+    abstract override fun replaceTargetsAll(newTargetsAll: Boolean)
 
     abstract override fun replaceAnnotationTypeRef(newAnnotationTypeRef: FirTypeRef)
 
