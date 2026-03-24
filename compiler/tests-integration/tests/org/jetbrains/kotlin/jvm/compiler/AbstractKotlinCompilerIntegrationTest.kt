@@ -161,6 +161,7 @@ abstract class AbstractKotlinCompilerIntegrationTest : TestCaseWithTmpdir() {
 
         additionalSources.mapTo(args) { File(testDataDirectory, it).path }
 
+        // TODO(REVIEW): do we want/need the ability to write k/wasm tests with this class? make a ticket for this?
         if (compiler is K2JSCompiler) {
             args.add(K2JSCompilerArguments::libraries.cliArgument)
             args.add((classpath + PathUtil.kotlinPathsForCompiler.jsStdLibKlibPath).joinToString(File.pathSeparator))
