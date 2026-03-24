@@ -89,8 +89,6 @@ private fun ConeTypeContext.makesSenseToBeDefinitelyNotNull(
                 newTypeCheckerState(errorTypesEqualToAnything = false, stubTypesEqualToAnything = false), type
             )
         }
-        // Something like 'uninferred T' also makes sense with & Any
-        is ConeErrorType -> type.isUninferredParameter && type.diagnostic is ConeCannotInferTypeParameterType
         // For all other types `T & Any` is the same as `T` without a question mark.
         else -> false
     }
@@ -104,7 +102,7 @@ fun ConeDefinitelyNotNullType.Companion.create(
     // In such cases, we just assume it makes sense to create DNN there
     // NB: `makesSenseToBeDefinitelyNotNull` is mostly an optimization, it should not affect semantics
     avoidComprehensiveCheck: Boolean = false,
-): ConeDefinitelyNotNullType? {
+): ConeRigidType? {
     return when (original) {
         is ConeDefinitelyNotNullType -> original
         is ConeFlexibleType -> create(original.lowerBound, typeContext, avoidComprehensiveCheck)

@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.fir.resolve.substitution
 
+import org.jetbrains.kotlin.fir.diagnostics.ConeCannotInferTypeParameterType
 import org.jetbrains.kotlin.fir.types.*
 import org.jetbrains.kotlin.fir.types.impl.ConeClassLikeTypeImpl
 import org.jetbrains.kotlin.fir.utils.exceptions.withConeTypeEntry
@@ -99,6 +100,11 @@ abstract class AbstractConeSubstitutor(protected val typeContext: ConeTypeContex
             substitutedOriginal.attributes.add(original.attributes),
             preserveAttributes = true,
         )
+        if (substituted is ConeErrorType && substituted.isUninferredParameter && substituted.diagnostic is ConeCannotInferTypeParameterType) {
+            return ConeErrorType(
+                substituted.diagnostic, true,
+                substituted.delegatedType?.let { ConeDefinitelyNotNullType.create(it, typeContext) } ?: substituted.delegatedType)
+        }
         return ConeDefinitelyNotNullType.create(
             substituted, typeContext, avoidComprehensiveCheck = true,
         ) ?: substituted

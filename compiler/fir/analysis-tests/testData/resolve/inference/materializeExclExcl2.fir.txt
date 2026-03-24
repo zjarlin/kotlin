@@ -5,8 +5,8 @@ FILE: materializeExclExcl2.kt
     public final fun <T> materialize(): R|T?| {
         ^materialize (String() as R|T?|)
     }
-    public final val x: R|ERROR CLASS: Cannot infer argument for type parameter K & Any| = R|/myRun|<<ERROR TYPE REF: Cannot infer argument for type parameter R>>(<L> = myRun@fun <anonymous>(): <ERROR TYPE REF: Cannot infer argument for type parameter T> <inline=NoInline>  {
+    public final val x: <ERROR TYPE REF: Cannot infer argument for type parameter K> = R|/myRun|<<ERROR TYPE REF: Cannot infer argument for type parameter R>>(<L> = myRun@fun <anonymous>(): <ERROR TYPE REF: Cannot infer argument for type parameter T> <inline=NoInline>  {
         ^ R|/materialize|<<ERROR TYPE REF: Cannot infer argument for type parameter T>>()
     }
     )!!
-        public get(): R|ERROR CLASS: Cannot infer argument for type parameter K & Any|
+        public get(): <ERROR TYPE REF: Cannot infer argument for type parameter K>

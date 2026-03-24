@@ -101,6 +101,7 @@ class ConeErrorType(
         get() = nullable == true
     val diagnostic: ConeDiagnostic get() = lookupTag.diagnostic
     val delegatedType: ConeKotlinType? get() = lookupTag.delegatedType
+    val isDelegatedToDefinitelyNotNullType: Boolean get() = delegatedType is ConeDefinitelyNotNullType
 
     override fun equals(other: Any?): Boolean = this === other
     override fun hashCode(): Int = System.identityHashCode(this)

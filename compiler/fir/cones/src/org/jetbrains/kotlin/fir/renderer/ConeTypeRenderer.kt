@@ -124,6 +124,9 @@ open class ConeTypeRenderer(
 
                 else -> {
                     renderSimpleType(type, nullabilityMarker)
+                    if (type is ConeErrorType && type.isDelegatedToDefinitelyNotNullType) {
+                        builder.append(" & Any")
+                    }
                     return
                 }
             }
