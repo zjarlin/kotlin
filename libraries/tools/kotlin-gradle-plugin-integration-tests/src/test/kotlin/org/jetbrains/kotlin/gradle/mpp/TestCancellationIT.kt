@@ -81,17 +81,23 @@ class TestCancellationIT : KGPBaseTest() {
 
                 assertTasksFailed(kmpTasksThatUseExecHandle)
 
-                assertEquals(
-                    kmpTasksThatUseExecHandle
-                        .map { "[ExecAsyncHandle $it] interrupted java.lang.InterruptedException" }
-                        .sorted()
-                        .joinToString("\n"),
-                    output.lines()
-                        .filter { kmpTasksThatUseExecHandle.any { t -> it.startsWith("[ExecAsyncHandle $t] interrupted") } }
-                        .sorted()
-                        .joinToString("\n"),
-                    message = "All KMP tasks that use ExecAsyncHandle must be aborted $kmpTasksThatUseExecHandle.",
-                )
+                // Verify that the test processes were terminated.
+                // Native and WASM/JS tasks use different process execution mechanisms:
+                // - Native/JS/WASM test processes are launched via ProcessBuilder with redirectErrorStream(true),
+                //   and cancelled via Process.destroyForcibly() which logs "destroying test process".
+                // - Dry-run execution still uses ExecAsyncHandle.
+                for (task in kmpTasksThatUseExecHandle) {
+                    val hasProcessDestroyed = output.lines().any {
+                        it.contains("[$task] destroying test process")
+                    }
+                    val hasExecHandleInterrupted = output.lines().any {
+                        it.startsWith("[ExecAsyncHandle $task] interrupted")
+                    }
+                    assert(hasProcessDestroyed || hasExecHandleInterrupted) {
+                        "Expected test process for $task to be terminated, but found neither " +
+                                "'destroying test process' nor 'ExecAsyncHandle interrupted' in output."
+                    }
+                }
             }
         }
     }
