@@ -27,10 +27,7 @@ class ConstEvaluationLowering(
 ) : FileLoweringPass {
     private val interpreter = IrInterpreter(IrInterpreterEnvironment(context.irBuiltIns, configuration), emptyMap())
     private val inlineConstTracker = context.configuration[CommonConfigurationKeys.INLINE_CONST_TRACKER]
-    private val mode = EvaluationMode.OnlyIntrinsicConst(
-        isFloatingPointOptimizationDisabled = configuration.platform.isJs() || configuration.platform.isWasm(),
-        isStringCaseOperationsDisabled = true
-    )
+    private val mode = EvaluationMode.OnlyIntrinsicConst(isFloatingPointOptimizationDisabled = configuration.platform.isJs() || configuration.platform.isWasm())
 
     override fun lower(irFile: IrFile) {
         irFile.runConstOptimizations(interpreter, mode, inlineConstTracker, suppressErrors)
