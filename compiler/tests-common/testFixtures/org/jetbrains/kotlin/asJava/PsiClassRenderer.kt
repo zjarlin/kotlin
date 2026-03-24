@@ -52,6 +52,7 @@ class PsiClassRenderer private constructor(
 
     private fun PrettyPrinter.renderClass(psiClass: PsiClass) {
         val classWord = when {
+            psiClass.isRecord -> "record"
             psiClass.isAnnotationType -> "@interface"
             psiClass.isInterface -> "interface"
             psiClass.isEnum -> "enum"
@@ -188,11 +189,7 @@ class PsiClassRenderer private constructor(
     }
 
     private fun PsiClass.renderRecordHeader(): String {
-        val recordHeader = recordHeader ?: return " /* recordHeader = null */"
-        return recordHeader.recordComponents.joinToString(
-            prefix = "(",
-            postfix = ")",
-        ) { it.renderRecordComponent() }
+        return recordHeader?.recordComponents.orEmpty().joinToString(prefix = "(", postfix = ")") { it.renderRecordComponent() }
     }
 
     private fun PsiRecordComponent.renderRecordComponent(): String =
