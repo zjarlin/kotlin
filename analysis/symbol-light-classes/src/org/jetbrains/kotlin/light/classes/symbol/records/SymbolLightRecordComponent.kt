@@ -24,18 +24,27 @@ import org.jetbrains.kotlin.light.classes.symbol.classes.SymbolLightClassBase
 import org.jetbrains.kotlin.light.classes.symbol.modifierLists.SymbolLightClassModifierList
 import org.jetbrains.kotlin.psi.KtParameter
 
-internal class SymbolLightRecordComponent(
-    parameterSymbol: KaValueParameterSymbol,
-    backingFieldSymbol: KaBackingFieldSymbol?,
+internal class SymbolLightRecordComponent private constructor(
+    private val parameterSymbolPointer: KaSymbolPointer<KaValueParameterSymbol>,
+    private val backingFieldSymbolPointer: KaSymbolPointer<KaBackingFieldSymbol>?,
     parent: PsiElement,
     private val containingClass: SymbolLightClassBase,
+    override val kotlinOrigin: KtParameter?,
 ) : KtLightElementBase(parent), PsiRecordComponent, KtLightElement<KtParameter, PsiRecordComponent> {
+    internal constructor(
+        parameterSymbol: KaValueParameterSymbol,
+        backingFieldSymbol: KaBackingFieldSymbol?,
+        parent: PsiElement,
+        containingClass: SymbolLightClassBase,
+    ) : this(
+        parameterSymbolPointer = parameterSymbol.createPointer(),
+        backingFieldSymbolPointer = backingFieldSymbol?.createPointer(),
+        parent = parent,
+        containingClass = containingClass,
+        kotlinOrigin = parameterSymbol.sourcePsiSafe(),
+    )
+
     private val kaModule: KaModule get() = containingClass.ktModule
-
-    private val parameterSymbolPointer: KaSymbolPointer<KaValueParameterSymbol> = parameterSymbol.createPointer()
-    private val backingFieldSymbolPointer: KaSymbolPointer<KaBackingFieldSymbol>? = backingFieldSymbol?.createPointer()
-
-    override val kotlinOrigin: KtParameter? = parameterSymbol.sourcePsiSafe()
 
     private inline fun <T> withParameterSymbol(crossinline action: KaSession.(KaValueParameterSymbol) -> T): T {
         return parameterSymbolPointer.withSymbol(kaModule, action)
