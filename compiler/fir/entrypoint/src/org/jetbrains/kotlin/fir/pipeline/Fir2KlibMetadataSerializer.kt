@@ -30,8 +30,21 @@ class Fir2KlibMetadataSerializer(
     compilerConfiguration: CompilerConfiguration,
     private val firOutputs: List<SingleModuleFrontendOutput>,
     private val fir2IrActualizedResult: Fir2IrActualizedResult?,
+    private val exportKDoc: Boolean,
     private val produceHeaderKlib: Boolean,
 ) : KlibSingleFileMetadataSerializer<FirFile> {
+    constructor(
+        compilerConfiguration: CompilerConfiguration,
+        firOutputs: List<SingleModuleFrontendOutput>,
+        fir2IrActualizedResult: Fir2IrActualizedResult?,
+        produceHeaderKlib: Boolean,
+    ) : this(
+        compilerConfiguration,
+        firOutputs,
+        fir2IrActualizedResult,
+        exportKDoc = compilerConfiguration.languageVersionSettings.supportsFeature(LanguageFeature.ExportKDocDocumentationToKlib),
+        produceHeaderKlib,
+    )
 
     private val firFilesAndSessions: Map<FirFile, Pair<FirSession, ScopeSession>> =
         buildMap {
@@ -49,7 +62,6 @@ class Fir2KlibMetadataSerializer(
     }
 
     private val languageVersionSettings = compilerConfiguration.languageVersionSettings
-    private val exportKDoc = languageVersionSettings.supportsFeature(LanguageFeature.ExportKDocDocumentationToKlib)
 
     private val metadataVersion = compilerConfiguration.klibMetadataVersionOrDefault()
 
