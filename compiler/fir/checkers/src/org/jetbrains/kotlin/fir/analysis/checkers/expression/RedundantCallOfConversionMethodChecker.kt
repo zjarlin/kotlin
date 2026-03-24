@@ -45,12 +45,17 @@ object RedundantCallOfConversionMethodChecker : FirFunctionCallChecker(MppChecke
 
     context(context: CheckerContext)
     private fun FirExpression.isRedundant(qualifiedClassId: ClassId, session: FirSession): Boolean {
-        val potentialIntegerLiteralExpression = when (this) {
-            is FirLiteralExpression -> this
-            // The first argument defines the type of the entire integer op
-            is FirIntegerLiteralOperatorCall -> this.dispatchReceiver as? FirLiteralExpression
-            else -> null
+        // The leftmost argument defines the type of the entire integer operation.
+        // Moreover, the mixing of types (for example, `2U * 4`) is prohibited.
+        fun unwrapLeftmostIntegerOperatorCallExpression(expression: FirExpression?): FirLiteralExpression? {
+            return when (expression) {
+                is FirLiteralExpression -> expression
+                is FirIntegerLiteralOperatorCall -> unwrapLeftmostIntegerOperatorCallExpression(expression.dispatchReceiver)
+                else -> null
+            }
         }
+
+        val potentialIntegerLiteralExpression = unwrapLeftmostIntegerOperatorCallExpression(this)
 
         if (potentialIntegerLiteralExpression?.kind?.let { it == ConstantValueKind.Int || it == ConstantValueKind.UnsignedInt } == true) {
             /**

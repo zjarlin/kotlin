@@ -7,13 +7,14 @@ class C {
     fun testUIntULong(x: ULong) = "call from member (UInt, ULong ambiguity)"
 }
 
-fun C.testIntLong(x: Int) = "call from extension"
+fun C.testIntLong(x: Int) = "call from extension (Int, Long ambiguity)"
 fun C.testUIntULong(x: UInt) = "call from extension (UInt, ULong ambiguity)"
 
 fun test() {
     val c = C()
     c.testIntLong(1.toInt()) // The `toInt` call forces resolving to the extension, the REDUNDANT_CALL_OF_CONVERSION_METHOD shouldn't be reported here
     c.testIntLong((2 + 3).toInt()) // Resolving to the extension, no REDUNDANT_CALL_OF_CONVERSION_METHOD
+    c.testIntLong(((2 + 3) * 4).toInt()) // Resolving to the extension, no REDUNDANT_CALL_OF_CONVERSION_METHOD
     c.testIntLong('d'.<!DEPRECATION!>toInt<!>()) // Dispatch receiver is not `Int` -> always non-redundant, resolving to the member
     c.testIntLong(4) // The integer literal type is treated as Long here and it forces the call to be resolved to the member
     c.testIntLong(5L) // Long literal, no ambiguity, resolving to the member
