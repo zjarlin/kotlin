@@ -11,10 +11,7 @@ import org.junit.jupiter.api.Assertions.fail
 import org.junit.jupiter.api.DisplayName
 import kotlin.io.path.Path
 import kotlin.io.path.reader
-import org.junit.jupiter.api.parallel.Execution
-import org.junit.jupiter.api.parallel.ExecutionMode
 
-@Execution(ExecutionMode.CONCURRENT)
 class JdkCompatibilityIT : KotlinMavenTestBase() {
 
     @MavenTest

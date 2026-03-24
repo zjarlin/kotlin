@@ -7,11 +7,8 @@ package org.jetbrains.kotlin.maven
 
 import org.jetbrains.kotlin.maven.test.*
 import org.junit.jupiter.api.DisplayName
-import org.junit.jupiter.api.parallel.Execution
-import org.junit.jupiter.api.parallel.ExecutionMode
 
 // TODO https://youtrack.jetbrains.com/issue/KT-76062/Maven-remove-Kotlin-script-execution-support: script execution support is deprecated and planned for removal. Remove this class when done.
-@Execution(ExecutionMode.CONCURRENT)
 class ScriptExecutionIT : KotlinMavenTestBase() {
 
     @MavenTest

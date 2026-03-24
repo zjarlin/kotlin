@@ -7,10 +7,7 @@ package org.jetbrains.kotlin.maven
 
 import org.jetbrains.kotlin.maven.test.*
 import org.junit.jupiter.api.DisplayName
-import org.junit.jupiter.api.parallel.Execution
-import org.junit.jupiter.api.parallel.ExecutionMode
 
-@Execution(ExecutionMode.CONCURRENT)
 class CompilerOptionsIT : KotlinMavenTestBase() {
 
     @MavenTest
