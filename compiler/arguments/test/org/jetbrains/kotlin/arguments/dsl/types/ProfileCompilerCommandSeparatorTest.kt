@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.arguments.dsl.types
 
+import org.jetbrains.kotlin.arguments.dsl.base.ExperimentalArgumentApi
 import org.junit.jupiter.api.Test
 import java.io.File
 import java.nio.file.Paths
@@ -12,6 +13,7 @@ import kotlin.io.path.absolutePathString
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 
+@OptIn(ExperimentalArgumentApi::class)
 class ProfileCompilerCommandSeparatorTest {
 
     @Test
