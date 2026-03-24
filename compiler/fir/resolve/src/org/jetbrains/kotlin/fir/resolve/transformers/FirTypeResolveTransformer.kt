@@ -607,9 +607,9 @@ open class FirTypeResolveTransformer(
         if (annotations.isEmpty()) return
         val languageVersionSettings = session.languageVersionSettings
         replaceAnnotations(annotations.filter { annotation ->
-            when (annotation.useSiteTarget) {
-                null -> annotation.multiplexWithoutUseSiteTarget(this, languageVersionSettings)
-                ALL -> annotation.multiplexWithAllUseSiteTarget(this, languageVersionSettings)
+            when {
+                annotation.targetsAll -> annotation.multiplexWithAllUseSiteTarget(this, languageVersionSettings)
+                annotation.useSiteTarget == null -> annotation.multiplexWithoutUseSiteTarget(this, languageVersionSettings)
                 else -> true
             }
         })
@@ -677,10 +677,12 @@ open class FirTypeResolveTransformer(
                     val copy = if (annotation is FirAnnotationCall) {
                         buildAnnotationCallCopy(annotation) {
                             useSiteTarget = null
+                            targetsAll = false
                         }
                     } else {
                         buildAnnotationCopy(annotation) {
                             useSiteTarget = null
+                            targetsAll = false
                         }
                     }
                     replaceAnnotations(annotations + copy)

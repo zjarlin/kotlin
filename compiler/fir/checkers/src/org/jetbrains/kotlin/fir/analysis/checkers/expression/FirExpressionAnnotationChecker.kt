@@ -53,7 +53,7 @@ object FirExpressionAnnotationChecker : FirBasicExpressionChecker(MppCheckerKind
             // We don't want to report WRONG_ANNOTATION_TARGET on a block according to KT-52175
             if (!inRealBlock && KotlinTarget.EXPRESSION !in allowedAnnotationTargets) {
                 reporter.reportOn(annotation.source, FirErrors.WRONG_ANNOTATION_TARGET, "expression", allowedAnnotationTargets)
-            } else if (useSiteTarget != null) {
+            } else if (useSiteTarget != null || annotation.targetsAll) {
                 reporter.reportOn(annotation.source, FirErrors.ANNOTATION_WITH_USE_SITE_TARGET_ON_EXPRESSION)
             }
 

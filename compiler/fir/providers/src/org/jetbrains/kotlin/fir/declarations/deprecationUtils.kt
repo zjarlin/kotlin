@@ -42,13 +42,7 @@ class DeprecationAnnotationInfoPerUseSiteStorage(val storage: Map<AnnotationUseS
         }
         @Suppress("UNCHECKED_CAST")
         val specificCallSite = storage.filterKeys { it != null } as Map<AnnotationUseSiteTarget, List<DeprecationInfoProvider>>
-        val allDefault = storage[null]
-        val allByAllAnnotation = storage[AnnotationUseSiteTarget.ALL]
-        val all = when {
-            allDefault == null -> allByAllAnnotation
-            allByAllAnnotation == null -> allDefault
-            else -> allDefault + allByAllAnnotation
-        }
+        val all = storage[null]
         return DeprecationsProviderImpl(firCachesFactory, all, specificCallSite.takeIf { it.isNotEmpty() })
     }
 
@@ -143,7 +137,7 @@ fun FirAnnotationContainer.extractDeprecationInfoPerUseSite(
         if (processPropertyIfAccessor && this@extractDeprecationInfoPerUseSite is FirPropertyAccessor) {
             add(
                 propertySymbol.annotations.filter {
-                    it.useSiteTarget == AnnotationUseSiteTarget.ALL
+                    it.targetsAll
                 }.extractDeprecationAnnotationInfoPerUseSite(fromJava, session, versionRequirements)
             )
         }

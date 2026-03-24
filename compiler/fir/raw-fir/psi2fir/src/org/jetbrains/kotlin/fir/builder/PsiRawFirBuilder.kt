@@ -2966,6 +2966,7 @@ open class PsiRawFirBuilder(
                     // Intentionally forbidden @all:[A1 A2] case
                     source = annotationEntry.toFirSourceElement()
                     useSiteTarget = annotationUseSiteTarget
+                    targetsAll = true
                     annotationTypeRef = annotationEntry.typeReference.toFirOrErrorType()
                     annotationEntry.extractArgumentsTo(this)
                     val name = (annotationTypeRef as? FirUserTypeRef)?.qualifier?.last()?.name ?: Name.special("<no-annotation-name>")
@@ -2983,7 +2984,8 @@ open class PsiRawFirBuilder(
             } else {
                 buildAnnotationCall {
                     source = annotationEntry.toFirSourceElement()
-                    useSiteTarget = annotationUseSiteTarget
+                    useSiteTarget = annotationUseSiteTarget.takeUnless { it == ALL }
+                    targetsAll = annotationUseSiteTarget == ALL
                     annotationTypeRef = annotationEntry.typeReference.toFirOrErrorType()
                     annotationEntry.extractArgumentsTo(this)
                     val name = (annotationTypeRef as? FirUserTypeRef)?.qualifier?.last()?.name ?: Name.special("<no-annotation-name>")

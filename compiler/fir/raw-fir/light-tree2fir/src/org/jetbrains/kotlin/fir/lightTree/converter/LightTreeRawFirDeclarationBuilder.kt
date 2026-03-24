@@ -438,7 +438,10 @@ class LightTreeRawFirDeclarationBuilder(
         if (diagnostic == null) {
             buildAnnotationCall {
                 source = unescapedAnnotation.toFirSourceElement()
-                useSiteTarget = annotationUseSiteTarget ?: defaultAnnotationUseSiteTarget
+                useSiteTarget = if (annotationUseSiteTarget == ALL) null else {
+                    annotationUseSiteTarget ?: defaultAnnotationUseSiteTarget
+                }
+                targetsAll = annotationUseSiteTarget == ALL
                 annotationTypeRef = constructorCalleePair.first
                 calleeReference = theCalleeReference
                 extractArgumentsFrom(constructorCalleePair.second)
@@ -449,6 +452,7 @@ class LightTreeRawFirDeclarationBuilder(
             buildErrorAnnotationCall {
                 source = unescapedAnnotation.toFirSourceElement()
                 useSiteTarget = annotationUseSiteTarget ?: defaultAnnotationUseSiteTarget
+                targetsAll = useSiteTarget == ALL
                 annotationTypeRef = constructorCalleePair.first
                 this.diagnostic = diagnostic
                 calleeReference = theCalleeReference

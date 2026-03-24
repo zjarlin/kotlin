@@ -72,6 +72,8 @@ class FirJavaExternalAnnotation @FirImplementationDetail constructor(
 
     override fun replaceUseSiteTarget(newUseSiteTarget: AnnotationUseSiteTarget?) {}
 
+    override fun replaceTargetsAll(newTargetsAll: Boolean) {}
+
     override fun replaceAnnotationTypeRef(newAnnotationTypeRef: FirTypeRef) {
         annotationTypeRef = newAnnotationTypeRef
     }

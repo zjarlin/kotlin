@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.fir.analysis.checkers.type
 
 import org.jetbrains.kotlin.config.LanguageFeature
+import org.jetbrains.kotlin.descriptors.annotations.AnnotationUseSiteTarget
 import org.jetbrains.kotlin.descriptors.annotations.KotlinTarget
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.reportOn
@@ -24,7 +25,7 @@ object FirTypeAnnotationChecker : FirResolvedTypeRefChecker(MppCheckerKind.Commo
     override fun check(typeRef: FirResolvedTypeRef) {
         for (annotation in typeRef.annotations) {
             if (annotation.source == null) continue
-            val useSiteTarget = annotation.useSiteTarget
+            val useSiteTarget = if (annotation.targetsAll) AnnotationUseSiteTarget.ALL else annotation.useSiteTarget
             val annotationTargets = annotation.getAllowedAnnotationTargets(context.session)
 
             // Annotations like `@receiver:` go

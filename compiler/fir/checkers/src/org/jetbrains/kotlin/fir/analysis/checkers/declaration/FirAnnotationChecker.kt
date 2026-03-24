@@ -153,7 +153,7 @@ object FirAnnotationChecker : FirBasicDeclarationChecker(MppCheckerKind.Common) 
                 is FirPropertyAccessor if declaration.isGetter && declaration.hasNoReceivers() -> "getters" to declaration.returnTypeRef.coneType
                 else -> return
             }
-            ALL -> return // TODO: how @all: interoperates with ValueClasses feature?
+            ALL -> return // We may be here only for erroneous annotations
         }
         reportIfMfvc(annotation, hint, type)
     }
@@ -175,7 +175,7 @@ object FirAnnotationChecker : FirBasicDeclarationChecker(MppCheckerKind.Common) 
             return actualTargets.onlyWithUseSiteTarget.any { it in applicableTargets && it == useSiteMapping }
         }
 
-        if (useSiteTarget != null) {
+        if (useSiteTarget != null || annotation.targetsAll) {
             checkAnnotationUseSiteTarget(declaration, annotation, useSiteTarget, applicableTargets)
         }
 
@@ -197,7 +197,7 @@ object FirAnnotationChecker : FirBasicDeclarationChecker(MppCheckerKind.Common) 
                 applicableTargets,
             )
         } else if (useSiteTarget != null) {
-            if (useSiteTarget != ALL) {
+            if (!annotation.targetsAll) {
                 // We report specific diagnostics for ALL use-site target
                 reporter.reportOn(
                     annotation.source,
@@ -207,7 +207,7 @@ object FirAnnotationChecker : FirBasicDeclarationChecker(MppCheckerKind.Common) 
                     applicableTargets,
                 )
             }
-        } else {
+        } else if (!annotation.targetsAll) {
             reporter.reportOn(
                 annotation.source,
                 FirErrors.WRONG_ANNOTATION_TARGET,
@@ -221,11 +221,11 @@ object FirAnnotationChecker : FirBasicDeclarationChecker(MppCheckerKind.Common) 
     private fun checkAnnotationUseSiteTarget(
         annotated: FirAnnotationContainer,
         annotation: FirAnnotation,
-        target: AnnotationUseSiteTarget,
+        givenTarget: AnnotationUseSiteTarget?,
         applicableTargets: Set<KotlinTarget>,
     ) {
         if (annotation.source?.kind == KtFakeSourceElementKind.FromUseSiteTarget) return
-        when (target) {
+        when (val target = givenTarget ?: ALL) {
             PROPERTY,
             PROPERTY_GETTER -> {
                 checkPropertyGetter(

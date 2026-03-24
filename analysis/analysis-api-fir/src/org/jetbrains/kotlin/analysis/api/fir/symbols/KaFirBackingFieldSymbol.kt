@@ -94,7 +94,7 @@ private fun KaFirKotlinPropertySymbol<*>.mayHaveBackingFieldAnnotation(): Boolea
     val annotationEntries = backingPsi?.annotationEntries ?: return false
     return annotationEntries.any {
         when (it.useSiteTarget?.getAnnotationUseSiteTarget()) {
-            null, AnnotationUseSiteTarget.FIELD, AnnotationUseSiteTarget.PROPERTY_DELEGATE_FIELD, AnnotationUseSiteTarget.ALL -> true
+            null, AnnotationUseSiteTarget.FIELD, AnnotationUseSiteTarget.PROPERTY_DELEGATE_FIELD -> true
             else -> false
         }
     }

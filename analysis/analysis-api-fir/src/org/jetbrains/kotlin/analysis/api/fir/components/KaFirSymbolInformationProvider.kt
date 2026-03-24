@@ -69,20 +69,17 @@ internal class KaFirSymbolInformationProvider(
                 is FirPropertySymbol -> firSymbol.getDeprecationForCallSite(
                     analysisSession.firSession,
                     AnnotationUseSiteTarget.PROPERTY,
-                    AnnotationUseSiteTarget.ALL,
                 )
 
                 is FirBackingFieldSymbol -> firSymbol.getDeprecationForCallSite(
                     analysisSession.firSession,
                     AnnotationUseSiteTarget.FIELD,
-                    AnnotationUseSiteTarget.ALL,
                 )
 
                 is FirPropertyAccessorSymbol -> firSymbol.propertySymbol.getDeprecationForCallSite(
                     analysisSession.firSession,
                     if (firSymbol.isGetter) AnnotationUseSiteTarget.PROPERTY_GETTER else AnnotationUseSiteTarget.PROPERTY_SETTER,
                     AnnotationUseSiteTarget.PROPERTY,
-                    AnnotationUseSiteTarget.ALL,
                 )
 
                 else -> firSymbol.getDeprecationForCallSite(analysisSession.firSession, AnnotationUseSiteTarget.ALL)

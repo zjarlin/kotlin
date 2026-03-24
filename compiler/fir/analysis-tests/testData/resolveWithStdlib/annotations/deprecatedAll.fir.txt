@@ -4,11 +4,11 @@ FILE: deprecatedAll.kt
             super<R|kotlin/Any|>()
         }
 
-        @ALL:R|kotlin/Deprecated|(message = String(Obsolete) [evaluated = String(Obsolete)]) public final var prop: R|kotlin/Int| = R|<local>/prop|
+        @R|kotlin/Deprecated|(message = String(Obsolete) [evaluated = String(Obsolete)]) public final var prop: R|kotlin/Int| = R|<local>/prop|
             @R|kotlin/Deprecated|(message = String(Obsolete) [evaluated = String(Obsolete)]) public get(): R|kotlin/Int|
             public set(value: R|kotlin/Int|): R|kotlin/Unit|
 
-        @ALL:R|kotlin/Deprecated|(message = String(Obsolete) [evaluated = String(Obsolete)]) public final var otherProp: R|kotlin/Int| = Int(42)
+        @R|kotlin/Deprecated|(message = String(Obsolete) [evaluated = String(Obsolete)]) public final var otherProp: R|kotlin/Int| = Int(42)
             @R|kotlin/Deprecated|(message = String(Obsolete) [evaluated = String(Obsolete)]) public get(): R|kotlin/Int|
             public set(value: R|kotlin/Int|): R|kotlin/Unit|
 
