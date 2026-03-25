@@ -34,8 +34,6 @@ open class IrPluginContextImpl(
     private val module: ModuleDescriptor,
     override val languageVersionSettings: LanguageVersionSettings,
     private val st: ReferenceSymbolTable,
-    @property:Deprecated("This API is deprecated. It will be removed after the 2.3 release", level = DeprecationLevel.WARNING)
-    @OptIn(ObsoleteDescriptorBasedAPI::class, FirIncompatiblePluginAPI::class)
     override val irBuiltIns: IrBuiltIns,
     val linker: IrProvider,
     @property:Deprecated(
