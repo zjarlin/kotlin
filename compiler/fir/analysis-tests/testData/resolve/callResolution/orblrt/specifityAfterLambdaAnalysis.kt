@@ -14,7 +14,7 @@ fun takeLambda(block: () -> Double?) { // (2)
 
 fun main() {
     takeLambda { 1.0 } // OK (1)
-    takeLambda { null } // Fail (1)
+    takeLambda { null } // OK (2)
 }
 
 /* GENERATED_FIR_TAGS: functionDeclaration, functionalType, lambdaLiteral, nullableType, stringLiteral */

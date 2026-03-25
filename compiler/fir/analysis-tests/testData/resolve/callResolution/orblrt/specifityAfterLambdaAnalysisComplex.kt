@@ -11,7 +11,7 @@ fun <T : Comparable<T>> ClosedRange<T>.mapBounds(transform: (T) -> Int): IntRang
 
 fun main() {
     val words = "aardvark" .. "zyzzyva"
-    val uppercaseWords = words.mapBounds { it.uppercase() } // [TYPE_MISMATCH] Type mismatch. Required: Int. Found: String.
+    val uppercaseWords = words.mapBounds { it.uppercase() } // ClosedRange<String>
     val wordLengths = words.mapBounds { it.length } // IntRange
 
     <!DEBUG_INFO_EXPRESSION_TYPE("kotlin.ranges.ClosedRange<kotlin.String>")!>uppercaseWords<!>

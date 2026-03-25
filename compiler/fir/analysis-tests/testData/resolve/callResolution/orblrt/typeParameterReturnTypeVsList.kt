@@ -8,7 +8,7 @@ fun <T> foo/* aka foo1 */(action: () -> T): T = action()
 fun <T> foo/* aka foo2 */(action: () -> List<T>): T = action().first()
 
 fun test(){
-    foo{ 1 } // wants to call foo2 instead of foo1
+    foo{ 1 } // OK, resolved to foo1
     foo{ listOf(1) }
 }
 

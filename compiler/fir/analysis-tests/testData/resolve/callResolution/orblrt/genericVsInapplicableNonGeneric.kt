@@ -13,7 +13,7 @@ fun <B> String.funA(selector: Any?.(Any?) -> Type1<B>) {}
 fun String.funA(selector: Any?.(Any?) -> Type2) {}
 
 fun main() {
-    "".funA { Type1<Int>() } // Type mismatch, expects Type2
+    "".funA { Type1<Int>() } // Ok, funA2 selected
     "".funA { Type2() } // works
 }
 
