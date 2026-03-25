@@ -48,6 +48,9 @@ fun main() {
 
     <!DEBUG_INFO_EXPRESSION_TYPE("ERROR CLASS: Ambiguity: foo2, [/foo2, /foo2]")!><!OVERLOAD_RESOLUTION_AMBIGUITY!>foo2<!>(listOf(1))<!>
     <!DEBUG_INFO_EXPRESSION_TYPE("kotlin.Long")!>foo2(listOf(1L))<!>
+
+    <!DEBUG_INFO_EXPRESSION_TYPE("kotlin.Int")!>foo3(listOf(1))<!>
+    <!DEBUG_INFO_EXPRESSION_TYPE("kotlin.Long")!>foo3(listOf(1L))<!>
     
     <!DEBUG_INFO_EXPRESSION_TYPE("kotlin.Int")!>foo4(listOf(1))<!>
     <!DEBUG_INFO_EXPRESSION_TYPE("kotlin.Long")!>foo4(listOf(1L))<!>
