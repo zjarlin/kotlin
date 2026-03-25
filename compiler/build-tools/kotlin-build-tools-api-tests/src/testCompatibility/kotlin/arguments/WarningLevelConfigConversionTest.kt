@@ -10,18 +10,27 @@ import org.jetbrains.kotlin.buildtools.api.arguments.CommonCompilerArguments.Com
 import org.jetbrains.kotlin.buildtools.api.arguments.ExperimentalCompilerArgument
 import org.jetbrains.kotlin.buildtools.api.arguments.WarningLevel
 import org.jetbrains.kotlin.buildtools.api.jvm.JvmPlatformToolchain.Companion.jvm
-import org.jetbrains.kotlin.buildtools.tests.compilation.model.BtaVersionsOnlyCompilationTest
+import org.jetbrains.kotlin.buildtools.tests.compilation.util.btaClassloader
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assumptions.assumeTrue
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.DisplayName
+import org.junit.jupiter.api.Test
 import java.nio.file.Paths
 
 @OptIn(ExperimentalCompilerArgument::class)
 internal class WarningLevelConversionTest : BaseArgumentTest<List<WarningLevel>>("Xwarning-level") {
 
+    private lateinit var toolchain: KotlinToolchains
+
+    @BeforeEach
+    fun setup() {
+        toolchain = KotlinToolchains.loadImplementation(btaClassloader)
+    }
+
     @DisplayName("WarningLevel is converted to '-Xwarning-level' argument")
-    @BtaVersionsOnlyCompilationTest
-    fun testWarningLevelToArgumentString(toolchain: KotlinToolchains) {
+    @Test
+    fun testWarningLevelToArgumentString() {
         assumeWarningLevelSupported(toolchain.getCompilerVersion())
         val configs = listOf(
             WarningLevel("DEPRECATION", WarningLevel.Severity.ERROR),
@@ -40,8 +49,8 @@ internal class WarningLevelConversionTest : BaseArgumentTest<List<WarningLevel>>
     }
 
     @DisplayName("'-Xwarning-level' has the default value when WarningLevel is not set")
-    @BtaVersionsOnlyCompilationTest
-    fun testWarningLevelNotSetByDefault(toolchain: KotlinToolchains) {
+    @Test
+    fun testWarningLevelNotSetByDefault() {
         assumeWarningLevelSupported(toolchain.getCompilerVersion())
         val jvmOperation = toolchain.jvm.jvmCompilationOperationBuilder(emptyList(), Paths.get(".")).build()
 
@@ -54,8 +63,8 @@ internal class WarningLevelConversionTest : BaseArgumentTest<List<WarningLevel>>
     }
 
     @DisplayName("WarningLevel can be set and retrieved")
-    @BtaVersionsOnlyCompilationTest
-    fun testWarningLevelGetWhenSet(toolchain: KotlinToolchains) {
+    @Test
+    fun testWarningLevelGetWhenSet() {
         assumeWarningLevelSupported(toolchain.getCompilerVersion())
         val expectedConfigs = listOf(
             WarningLevel("DEPRECATION", WarningLevel.Severity.ERROR),
@@ -71,8 +80,8 @@ internal class WarningLevelConversionTest : BaseArgumentTest<List<WarningLevel>>
     }
 
     @DisplayName("WarningLevel has the default value when not set")
-    @BtaVersionsOnlyCompilationTest
-    fun testWarningLevelGetWhenNull(toolchain: KotlinToolchains) {
+    @Test
+    fun testWarningLevelGetWhenNull() {
         assumeWarningLevelSupported(toolchain.getCompilerVersion())
         val jvmOperation = toolchain.jvm.jvmCompilationOperationBuilder(emptyList(), Paths.get(".")).build()
 
@@ -85,8 +94,8 @@ internal class WarningLevelConversionTest : BaseArgumentTest<List<WarningLevel>>
     }
 
     @DisplayName("Raw argument strings '-Xwarning-level=<value>' are converted to WarningLevel")
-    @BtaVersionsOnlyCompilationTest
-    fun testRawArgumentsWarningLevelConversion(toolchain: KotlinToolchains) {
+    @Test
+    fun testRawArgumentsWarningLevelConversion() {
         assumeWarningLevelSupported(toolchain.getCompilerVersion())
         val expectedConfigs = listOf(
             WarningLevel("DEPRECATION", WarningLevel.Severity.ERROR),
@@ -108,8 +117,8 @@ internal class WarningLevelConversionTest : BaseArgumentTest<List<WarningLevel>>
     }
 
     @DisplayName("WarningLevel has the default value when no raw arguments are applied")
-    @BtaVersionsOnlyCompilationTest
-    fun testNoRawArgumentsWarningLevel(toolchain: KotlinToolchains) {
+    @Test
+    fun testNoRawArgumentsWarningLevel() {
         assumeWarningLevelSupported(toolchain.getCompilerVersion())
         val operation = toolchain.jvm.jvmCompilationOperationBuilder(emptyList(), Paths.get("."))
 

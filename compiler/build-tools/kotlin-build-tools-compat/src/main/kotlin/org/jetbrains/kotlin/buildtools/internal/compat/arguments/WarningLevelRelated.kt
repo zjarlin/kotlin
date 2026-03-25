@@ -11,13 +11,13 @@ import org.jetbrains.kotlin.buildtools.api.arguments.WarningLevel
 import org.jetbrains.kotlin.cli.common.arguments.CommonCompilerArguments
 
 @OptIn(ExperimentalCompilerArgument::class)
-internal fun CommonCompilerArguments.applyWarningLevels(levels: List<WarningLevel>?) {
-    this.warningLevels = levels?.map { item -> "${item.warningName}:${item.severity.stringValue}" }?.toTypedArray() ?: emptyArray()
+internal fun CommonCompilerArguments.applyWarningLevels(levels: List<WarningLevel>) {
+    this.warningLevels = levels.map { item -> "${item.warningName}:${item.severity.stringValue}" }.toTypedArray()
 }
 
 @OptIn(ExperimentalCompilerArgument::class)
 internal fun applyWarningLevels(
-    currentValue: List<WarningLevel>?,
+    currentValue: List<WarningLevel>,
     compilerArgs: CommonCompilerArguments,
 ): List<WarningLevel> =
     compilerArgs.warningLevels.mapOrEmpty { item ->
