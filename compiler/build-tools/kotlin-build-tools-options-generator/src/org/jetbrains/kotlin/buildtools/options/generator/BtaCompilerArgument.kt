@@ -153,7 +153,7 @@ object CustomCompilerArguments {
         defaultValue = CodeBlock.of(
             "%M<%T>()",
             MemberName(KOTLIN_COLLECTIONS, "emptyList"),
-            ClassName(API_ARGUMENTS_PACKAGE, "NullabilityAnnotation"),
+            ClassName(API_ARGUMENTS_PACKAGE, "Jsr305"),
         ),
     )
 
