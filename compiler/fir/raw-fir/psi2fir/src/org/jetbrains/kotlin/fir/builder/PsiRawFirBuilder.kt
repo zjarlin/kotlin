@@ -545,6 +545,7 @@ open class PsiRawFirBuilder(
             }
 
             val isSpread = isSpread
+            val isPropsSpread = getSpreadElement()?.text == "..."
             return when {
                 name != null -> buildNamedArgumentExpression {
                     source = (this@toFirExpression as? PsiElement)?.toFirSourceElement()
@@ -555,6 +556,7 @@ open class PsiRawFirBuilder(
                 isSpread -> buildSpreadArgumentExpression {
                     source = (this@toFirExpression as? PsiElement)?.toFirSourceElement()
                     this.expression = firExpression
+                    this.isFakeSpread = isPropsSpread
                 }
                 else -> firExpression
             }

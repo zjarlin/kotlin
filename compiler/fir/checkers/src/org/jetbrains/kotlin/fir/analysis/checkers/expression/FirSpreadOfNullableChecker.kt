@@ -6,6 +6,9 @@
 package org.jetbrains.kotlin.fir.analysis.checkers.expression
 
 import org.jetbrains.kotlin.KtSourceElement
+import org.jetbrains.kotlin.fir.analysis.getChild
+import org.jetbrains.kotlin.lexer.KtTokens
+import org.jetbrains.kotlin.text
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
@@ -23,6 +26,9 @@ object FirSpreadOfNullableChecker : FirFunctionCallChecker(MppCheckerKind.Common
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(expression: FirFunctionCall) {
         fun checkAndReport(argument: FirExpression, source: KtSourceElement?) {
+            if (argument is FirSpreadArgumentExpression && argument.isPropsPackSpread()) {
+                return
+            }
             val coneType = argument.resolvedType
             if (argument is FirSpreadArgumentExpression && !argument.isFakeSpread && coneType !is ConeFlexibleType && coneType.canBeNull(context.session)) {
                 reporter.reportOn(source, FirErrors.SPREAD_OF_NULLABLE)
@@ -37,6 +43,18 @@ object FirSpreadOfNullableChecker : FirFunctionCallChecker(MppCheckerKind.Common
             } else {
                 checkAndReport(argument, argument.source)
             }
+        }
+    }
+
+    private fun FirSpreadArgumentExpression.isPropsPackSpread(): Boolean {
+        if (source?.getChild(setOf(KtTokens.RESERVED), depth = 1)?.text?.contentEquals("...") == true) {
+            return true
+        }
+
+        val functionCall = expression as? FirFunctionCall ?: return false
+        return when (functionCall.calleeReference.name.asString()) {
+            "exclude", "\$props" -> true
+            else -> false
         }
     }
 }

@@ -1695,11 +1695,16 @@ class LightTreeRawFirExpressionBuilder(
     private fun convertValueArgument(valueArgument: LighterASTNode): FirExpression {
         var identifier: String? = null
         var isSpread = false
+        var isPropsSpread = false
         var firExpression: FirExpression? = null
         valueArgument.forEachChildren {
             when (it.tokenType) {
                 VALUE_ARGUMENT_NAME -> identifier = it.asText
                 MUL -> isSpread = true
+                RESERVED -> if (it.asText == "...") {
+                    isSpread = true
+                    isPropsSpread = true
+                }
                 else -> if (it.isExpression()) firExpression = getAsFirExpression(it, "Argument is absent")
             }
         }
@@ -1715,6 +1720,7 @@ class LightTreeRawFirExpressionBuilder(
             isSpread -> buildSpreadArgumentExpression {
                 source = valueArgument.toFirSourceElement()
                 expression = calculatedFirExpression
+                isFakeSpread = isPropsSpread
             }
             else -> calculatedFirExpression
         }

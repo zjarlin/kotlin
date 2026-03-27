@@ -110,6 +110,12 @@ public class KtValueArgument extends KtElementImplStub<KotlinValueArgumentStub<?
         }
 
         ASTNode node = getNode().findChildByType(KtTokens.MUL);
+        if (node == null) {
+            ASTNode reservedNode = getNode().findChildByType(KtTokens.RESERVED);
+            if (reservedNode != null && "...".equals(reservedNode.getText())) {
+                node = reservedNode;
+            }
+        }
         return node == null ? null : (LeafPsiElement) node.getPsi();
     }
 
